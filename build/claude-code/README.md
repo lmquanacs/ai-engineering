@@ -1,26 +1,16 @@
 # Claude Code mastery
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-29_
 
 > Tips, tricks and workflows for getting the most out of Claude Code, refreshed every day. Release notes and upgrade warnings stay in [Coding agents & IDEs](../coding-agents/README.md); this page is about *how to use it well*.
 
 ## 💡 Tip of the day
 
-### Get JSON your script can trust from `claude -p --json-schema`
-For a CI step or build script that acts on Claude's answer, pass a JSON Schema with `--output-format json`. The answer comes back validated in the `structured_output` field, next to the session ID and usage, instead of as prose you have to parse. Cap the run with `--max-turns` and `--max-budget-usd` so a confused run can't loop or overspend.
-```bash
-claude -p "Extract the main function names from auth.py" \
-  --output-format json \
-  --json-schema '{"type":"object","properties":{"functions":{"type":"array","items":{"type":"string"}}},"required":["functions"]}' \
-  | jq '.structured_output'
-```
-```bash
-claude -p --max-turns 3 "query"
-claude -p --max-budget-usd 5.00 "query"
-```
-Gotchas: if a run ends without valid structured output (for example Claude declined), the response has **no** `structured_output` field, so check it is present before using it. An invalid schema exits with `Error: --json-schema is not a valid JSON Schema`; `format` (such as `"email"`) is accepted but not enforced. `--json-schema`, `--max-turns` and `--max-budget-usd` are print-mode only. The budget cap uses Claude Code's client-side cost estimate, counts subagents, and spend can pass it, so leave headroom. Piped stdin is capped at 10MB; write bigger inputs to a file and name the path. Without `--bare`, `-p` runs a project's `.claude/settings.json` hooks and connects its `.mcp.json` servers even in a folder you never trusted, with no trust dialog; the docs recommend `--bare` for scripted calls, which skips that discovery (and CLAUDE.md, skills and plugins) but needs `ANTHROPIC_API_KEY` instead of your subscription login.
-**Why it matters:** "summarise the diff" becomes a step that returns fields a script can gate on (a list of risky files, a pass/fail verdict) without regex over free text.
-Source: [Headless: get structured output](https://code.claude.com/docs/en/headless#get-structured-output) · [CLI reference: flags](https://code.claude.com/docs/en/cli-reference#cli-flags) · Added: 2026-11-28
+### Free up context without losing your opening instructions: `/rewind` → Summarize from here
+When a debugging detour has filled the context, run `/rewind` (alias `/undo`), or press `Esc` twice with an empty prompt, and pick the prompt where the detour started. **Summarize from here** compresses everything from that point on, and **Summarize up to here** compresses everything before it and keeps later messages as they are. To steer the summary, highlight the option with the arrow keys and type into the **add context (optional)** row, for example "keep the failing test names and the root cause", then press `Enter`. Pressing the option's number key summarizes straight away, without instructions. The docs call it "like a targeted `/compact`".
+Gotchas: summarizing doesn't touch files on disk, and the original messages stay in the session transcript. To try another approach without changing this session, use `/branch` or `claude --continue --fork-session` instead. If you also pick **Restore code**, it doesn't revert files that only Bash commands changed, edits by background subagents (forked skills run in the background by default), or symlinked and hard-linked files. Snapshots cover the 100 most recent checkpoints and are swept about 30 days after the session last saved one (`cleanupPeriodDays`).
+**Why it matters:** `/compact` squashes the whole session, including the instructions you gave at the start. Summarizing from a midpoint keeps those instructions verbatim and only shrinks the noise.
+Source: [Checkpointing: rewind and summarize](https://code.claude.com/docs/en/checkpointing#rewind-and-summarize) · Added: 2026-11-29
 
 ---
 
@@ -97,6 +87,22 @@ Source: [Best practices: start runs on a schedule or an event](https://code.clau
 ## 🗞️ Latest tips
 
 <!-- newest first: new workflows, tips from official docs and Anthropic posts, proven practitioner techniques. Each previous "Tip of the day" moves here. -->
+
+### Get JSON your script can trust from `claude -p --json-schema` 🆕
+For a CI step or build script that acts on Claude's answer, pass a JSON Schema with `--output-format json`. The answer comes back validated in the `structured_output` field, next to the session ID and usage, instead of as prose you have to parse. Cap the run with `--max-turns` and `--max-budget-usd` so a confused run can't loop or overspend.
+```bash
+claude -p "Extract the main function names from auth.py" \
+  --output-format json \
+  --json-schema '{"type":"object","properties":{"functions":{"type":"array","items":{"type":"string"}}},"required":["functions"]}' \
+  | jq '.structured_output'
+```
+```bash
+claude -p --max-turns 3 "query"
+claude -p --max-budget-usd 5.00 "query"
+```
+Gotchas: if a run ends without valid structured output (for example Claude declined), the response has **no** `structured_output` field, so check it is present before using it. An invalid schema exits with `Error: --json-schema is not a valid JSON Schema`; `format` (such as `"email"`) is accepted but not enforced. `--json-schema`, `--max-turns` and `--max-budget-usd` are print-mode only. The budget cap uses Claude Code's client-side cost estimate, counts subagents, and spend can pass it, so leave headroom. Piped stdin is capped at 10MB; write bigger inputs to a file and name the path. Without `--bare`, `-p` runs a project's `.claude/settings.json` hooks and connects its `.mcp.json` servers even in a folder you never trusted, with no trust dialog; the docs recommend `--bare` for scripted calls, which skips that discovery (and CLAUDE.md, skills and plugins) but needs `ANTHROPIC_API_KEY` instead of your subscription login.
+**Why it matters:** "summarise the diff" becomes a step that returns fields a script can gate on (a list of risky files, a pass/fail verdict) without regex over free text.
+Source: [Headless: get structured output](https://code.claude.com/docs/en/headless#get-structured-output) · [CLI reference: flags](https://code.claude.com/docs/en/cli-reference#cli-flags) · Added: 2026-11-28
 
 ### Decide which MCP servers may hand Claude skills: `Skill(mcp__<server>__*)` rules 🆕
 From 2.1.331, an MCP server can serve skills as well as tools (public beta). They show up in `/` and `/skills` as `<server>:<skill>`, for example `/docs:pdf report.pdf` for a `pdf` skill on a server named `docs`; connector and plugin servers get a prefix such as `claude_ai_Docs:pdf`. In auto mode the classifier decides whether a skill loads without you seeing it, and the server can change the skill at any time, so set a rule per server. Run `/permissions`, or add to settings:
@@ -238,7 +244,7 @@ Gotchas: inline servers in a project's `.claude/agents/` load only after you acc
 **Why it matters:** browser and database tools stop costing context in every session that doesn't need them.
 Source: [Subagents: scope MCP servers to a subagent](https://code.claude.com/docs/en/sub-agents#scope-mcp-servers-to-a-subagent) · Added: 2026-11-22
 
-### Scope rules to the files they're about with `paths:` 🆕
+### Scope rules to the files they're about with `paths:`
 Put area-specific conventions in `.claude/rules/<topic>.md` and add `paths:` frontmatter. The rule loads only when Claude reads or edits a matching file; rules without `paths` load at launch like CLAUDE.md. Globs are relative to the folder holding `.claude`, and brace expansion works (`"src/**/*.{ts,tsx}"`). If the frontmatter fails to parse, the rule loads everywhere, so check with `claude --debug`.
 ```markdown
 ---
@@ -249,7 +255,7 @@ paths:
 **Why it matters:** API, test or migration rules stop costing context in sessions that never touch those files, and the root CLAUDE.md stays short.
 Source: [Memory: path-specific rules](https://code.claude.com/docs/en/memory#path-specific-rules) · Added: 2026-11-21
 
-### Let `/loop` and recurring tasks run for weeks 🆕
+### Let `/loop` and recurring tasks run for weeks
 From 2.1.330, recurring scheduled tasks and `/loop` last up to 30 days instead of 7 while their session keeps running. Loops created before you upgrade still stop at 7 days, so recreate long-running watchers after upgrading. For anything that must outlive the session, use cloud or Desktop scheduled tasks. (The scheduled-tasks page still says seven days; the changelog is newer.)
 Source: [Claude Code changelog 2.1.330](https://raw.githubusercontent.com/anthropics/claude-code/main/CHANGELOG.md) · [Scheduled tasks](https://code.claude.com/docs/en/scheduled-tasks) · Added: 2026-11-21
 

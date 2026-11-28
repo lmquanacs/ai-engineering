@@ -1,6 +1,6 @@
 # Google Cloud for AI engineering
 
-_Last updated: 2026-11-26_
+_Last updated: 2026-11-29_
 
 > What matters on Google Cloud if you build AI systems: **Gemini Enterprise Agent Platform** (formerly Vertex AI), with model availability and retirements, Model Garden's third-party and open models, Agent Runtime (formerly Agent Engine), sessions and Memory Bank, plus the Agent Development Kit (ADK), Google Cloud MCP servers and Spring AI on Google Cloud. New Gemini models are covered in [LLM news](../../models/news/README.md), Gemini Developer API features in [LLM APIs](../../build/llm-apis/README.md), and Gemini CLI and Antigravity in [Coding agents](../../build/coding-agents/README.md).
 
@@ -56,6 +56,11 @@ Sources: [MCP overview](https://docs.cloud.google.com/mcp/overview) · [Supporte
 ## 🗞️ Latest
 
 <!-- newest first -->
+
+### Gemini 4 Neon on Agent Platform: endpoints, limits and a `thinking_budget` 400 · GA 2026-11-18 → 11-23 (missed earlier) 🆕
+`gemini-4-neon` is GA on the global endpoint and the `us` and `eu` multi-regions. You can call it through GenerateContent, the Interactions API and the OpenAI-compatible Chat Completions API. It has a 1,048,576-token unified input and output limit. One foreground segment returns up to 65,536 tokens, and `continuation_token` extends longer decodes. Thinking levels are LOW, MEDIUM, HIGH (the default) and XHIGH. Implicit caching applies to prefixes of 4,096 tokens or more, and explicit context caching isn't supported. A cyber variant, `gemini-4-neon-cyber-permissive`, is GA (11-23) only for defensive security work approved through the Fairwind Program allowlist. Its Provisioned Throughput is 345 tokens/s per GSU, with a 1-GSU minimum. CodeMender (Preview) can now use `--model gemini-4-neon` or `gemini-4-hydrogen`. Its v0.23.0 also fixes `cm find --diff` exiting 0 when scan jobs failed.
+**Why it matters:** code ported from older Gemini models that sets `thinking_budget`, or `thinking_level="MINIMAL"`, gets an HTTP 400 on Neon. Map it to a thinking level instead. If you run CodeMender in CI, upgrade to v0.23.0: before it, a failed scan could pass the gate. Cache writes start being billed on 2027-01-12 (see the action table).
+Source: [Agent Platform release notes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes) · Added: 2026-11-29
 
 ### Google Workspace MCP servers and Workspace CLI GA, with agent quotas and a REST cut-off · 2026-11-25 🆕
 Google made its remote Workspace MCP servers (Gmail, Drive, Docs, Sheets, Slides, Calendar, Chat, Tasks and others, at `https://<product>mcp.googleapis.com/mcp/v1`) and the Workspace CLI generally available. They add permission and DLP checks, human confirmation for sensitive actions, and Model Armor screening. Agents need a dedicated OAuth client (a Web application client marked for use by an AI agent) with least-privilege scopes. Under the new Workspace AI Tools Addendum, agents must use the MCP servers or CLI instead of REST. From **2027-02-01**, agents that call REST directly are held to Standard-tier quotas. The free Standard tier allows 5,000 MCP requests per day, per project, per product. Billing for the Scaled tier starts **2027-04-01**, and on that tier Gmail, Calendar and Drive MCP calls are billed from the first request. The same post describes Agent Gateway for LLM, MCP and A2A traffic, which checks agent identities against Agent Registry and applies default-deny egress.

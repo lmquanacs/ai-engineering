@@ -3,9 +3,9 @@
 > A field guide, refreshed every day, for software engineers building with AI. It covers agent skills, MCP servers, model APIs, RAG, architecture, agentic patterns, libraries and the AI engineer career, with a focus on **Python**, **TypeScript** and **Java/Kotlin (Spring Boot)**, plus the main cloud and edge platforms (AWS, Google Cloud, Azure, Vercel and Cloudflare).
 
 <!-- BADGES:START -->
-![Last updated](https://img.shields.io/badge/last%20updated-2026--11--28-2563eb)
+![Last updated](https://img.shields.io/badge/last%20updated-2026--11--29-2563eb)
 ![Schedule](https://img.shields.io/badge/updates-daily%20~9am%20Brisbane-16a34a)
-![Editions](https://img.shields.io/badge/daily%20editions-11-9333ea)
+![Editions](https://img.shields.io/badge/daily%20editions-12-9333ea)
 <!-- BADGES:END -->
 
 An automated research agent updates this repo every morning, around **9:00 AM Brisbane time** (AEST, UTC+10). Each run checks releases from primary sources, adds what is worth your attention to the right category, and writes a dated digest. If you only have two minutes, read the digest.
@@ -15,13 +15,13 @@ An automated research agent updates this repo every morning, around **9:00 AM Br
 ## 📰 Today's digest
 
 <!-- TODAY:START -->
-### [28 Nov 2026 →](daily/2026/11/2026-11-28.md)
+### [29 Nov 2026 →](daily/2026/11/2026-11-29.md)
 
-- **Security:** Airflow's `common.ai` LLM decorators let a prompt injection run commands on the worker (CVE-2026-120353). Upgrade the providers. → [AI security](architecture/security/README.md)
-- **Update Copilot CLI to 1.0.117:** approving an MCP server's tools could also approve built-in shell requests. Copilot code review billing moves to the organization on 2026-12-30 unless an admin picks Member. → [Coding agents & IDEs](build/coding-agents/README.md)
-- **Before upgrading LangChain4j to 1.24.1:** the Tika parser now throws on documents over 10M characters, so set `maxCharacters`. → [JVM libraries](build/libraries/jvm.md)
-- **OTel GenAI semconv v0.1.0** renames the token and duration metrics, so check your dashboards. → [Evals & observability](architecture/evals-and-observability/README.md)
-- **Tip:** get schema-validated JSON from `claude -p --json-schema`. → [Claude Code mastery](build/claude-code/README.md)
+- **Security:** two agent runtimes, TencentCloud Octop and agentdock, expose admin or setup APIs with no auth. Neither fix is in a normal release yet. → [AI security](architecture/security/README.md)
+- **Bedrock keeps Claude Opus 4.5 until 2027-05-23,** four months after Anthropic's own API (2027-01-22). → [AWS](platforms/aws/README.md)
+- **`qwen4-max-preview` is retired** and now quietly bills at the full Qwen4-Max rate, so switch the ID. → [Open-weight model providers](models/open-model-providers/README.md)
+- **Gemini 4 Neon on Agent Platform** returns HTTP 400 if you set `thinking_budget`, so use thinking levels. → [Google Cloud](platforms/google-cloud/README.md)
+- **Tip:** `/rewind` → Summarize from here frees context and keeps your opening instructions. → [Claude Code mastery](build/claude-code/README.md)
 <!-- TODAY:END -->
 
 📚 All past editions: [daily/](daily/README.md)

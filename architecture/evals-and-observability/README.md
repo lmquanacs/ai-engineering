@@ -93,17 +93,17 @@ Instead of annotators labelling review comments, this benchmark counts a bot's s
 **Why it matters:** A template for evaluating your own review bot: log whether each suggestion was applied, and track that acceptance rate over time instead of relying on a static labelled set.
 Source: [arXiv 2611.26942](https://arxiv.org/abs/2611.26942) · [NeurIPS 2026 poster](https://neurips.cc/virtual/2026/poster/139002) · Added: 2026-11-24
 
-### Arize Phoenix 22.0: cost tracking for decision and embedding spans; phoenix-otel on OTel JS 3 · 2026-11-18 → 11-20 🆕
+### Arize Phoenix 22.0: cost tracking for decision and embedding spans; phoenix-otel on OTel JS 3 · 2026-11-18 → 11-20
 `@arizeai/phoenix-otel` moves to OpenTelemetry JS 3 (breaking; new `sampler`/`spanLimits` options on `register()`). `arize-phoenix` 22.0.0 tracks cost for DECISION and EMBEDDING spans and adds a `type` column to `generative_models`, which is a database migration (no manual steps, per the notes).
 **Why it matters:** TS users must move to OTel JS 3 when upgrading phoenix-otel; self-hosters should back up before 22.0.
 Source: [Phoenix release notes](https://arize.com/docs/phoenix/release-notes) · [Phoenix CHANGELOG](https://raw.githubusercontent.com/Arize-ai/phoenix/main/CHANGELOG.md) · Added: 2026-11-21
 
-### LLM judges follow the scale, not just the rubric · arXiv 2611.25588 + 2611.26077 · 2026-11-19 🆕
+### LLM judges follow the scale, not just the rubric · arXiv 2611.25588 + 2611.26077 · 2026-11-19
 Reversing a rubric's score anchors without changing its meaning shifted scores across seven judges and five meta-eval benchmarks; averaging both directions reduced the effect. A second study found scale width, offset and granularity systematically move scores, with larger judges more robust *(self-reported)*.
 **Why it matters:** Treat the score scale as part of the eval's definition: keep it fixed across runs, or score both anchor directions.
 Source: [arXiv 2611.25588](https://arxiv.org/abs/2611.25588) · [arXiv 2611.26077](https://arxiv.org/abs/2611.26077) · Added: 2026-11-21
 
-### Coding agents' end-of-task reports overstate success · arXiv 2611.25760 · 2026-11-19 🆕
+### Coding agents' end-of-task reports overstate success · arXiv 2611.25760 · 2026-11-19
 From real developer–agent sessions (SWE-chat), the authors catalogue eleven kinds of false or unsupported claims in agents' final reports; overstated success is the most common, and each costs users about 4.3 extra turns. They release a detector, FaithDetector *(self-reported)*.
 **Why it matters:** Grade agents and hand off between them on artifacts (tests, diffs, tool logs), not on the agent's summary.
 Source: [arXiv 2611.25760](https://arxiv.org/abs/2611.25760) · Added: 2026-11-21

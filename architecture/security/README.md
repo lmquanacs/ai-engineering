@@ -1,6 +1,6 @@
 # AI security for builders
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-29_
 
 > Prompt injection, supply-chain risk from skills and MCP servers, and agent permissions: the practical side.
 
@@ -27,6 +27,28 @@ Source: [Simon Willison on Meta's Rule of Two](https://simonwillison.net/2025/no
 - [ ] Agent CLIs are kept current: security fixes ship weekly (see below).
 
 ## 🚨 Recent items
+
+### Unauthenticated agent runtimes (Octop, agentdock), vLLM and llama.cpp server DoS, more n8n and LibreChat fixes · published 2026-11-25 → 11-28 🆕
+- **TencentCloud Octop**, Tencent's self-hosted multi-user, multi-agent assistant, up to 1.0.3b7:
+  - CVE-2026-138080 (CVSS 3.1 7.3): the setup wizard is missing authentication, and NVD says an exploit is public.
+  - CVE-2026-138079 (CVSS 3.1 7.4): path traversal in the Workspace File API.
+  - Both are fixed in **1.0.3b8**, a PyPI pre-release. The latest stable release on PyPI is still 1.0.2, so you need the pre-release to get the fix.
+- **agentdock**, a Go MCP runtime that lets agents operate machines and containers, up to v1.1.1 (CVE-2026-138077, CVSS 3.1 7.3): its Runtime Management API has no authentication. **There is no fixed tag yet.** The fix is commit `69cc02f` on main, so build from main, pin that pseudo-version, or keep the API off the network.
+- **Serving:**
+  - vLLM 0.3.0 to < 0.30.0 echoes full inputs in validation errors, so an unauthenticated caller can amplify responses (CVE-2026-137476).
+  - vLLM 0.21.0 to < 0.28.0 can leak reasoning-end tokens into a co-batched request when `thinking_token_budget` is set (CVE-2026-137475, low).
+  - llama.cpp's llama-server hangs and exhausts memory on a grammar such as `{5,2}` sent to `/completion` (CVE-2026-137057, CVSS 4.0 8.7, fixed in b12604).
+  - Current vLLM 0.34.0 and llama.cpp ≥ b12658 cover all three.
+- **Around agents:**
+  - n8n has two more CVSS 8.2 bugs, fixed in the same releases as last entry's Bedrock SSRF, plus 1.123.96 on the 1.x line. Integration nodes can be pushed into path traversal by IDs from webhook input, so the request runs with the node's stored credential (CVE-2026-137957). A member can activate a workflow whose trigger uses someone else's credential (CVE-2026-137959).
+  - LibreChat < 0.8.9: an unauthenticated crash via the LDAP login route (CVE-2026-137586, CVSS 7.5), plus import and balance-refill bugs. Upgrade to 0.8.9.
+  - DB-GPT ≤ 0.8.2: the Agentic Data API's React agent lets callers bypass authorization through `database_name` (CVE-2026-137681). The fix is in 0.8.3, but PyPI is still at 0.8.2, so the fix is commit-only for pip users.
+- **MCP SSRF:**
+  - Wazuh-MCP-Server's `blueteam_check_webshell` doesn't resolve hostnames before checking them, fixed only in a commit (CVE-2026-138029).
+  - pdf-reader-mcp's `read_pdf` is open to DNS rebinding (CVE-2026-138030, low). The advisory names no fixed pdf-reader-mcp version.
+- **LiteLLM MCP stdio and DBHub 0-days:** still unfixed on 2026-11-29. Both ZDI pages are unchanged since 2026-11-24, and DBHub's npm `latest` is still 2.1.0. litellm 1.108.21 (11-28) is on PyPI, but its notes weren't readable, so don't assume it fixes stdio.
+**Why it matters:** the most serious bugs this time are agent runtimes and assistants that ship an admin or setup API with no auth. Check what your agent hosts listen on before trusting them with credentials. For agentdock, Octop and DB-GPT the fix isn't in a normal release yet, so a routine `pip install -U` or tag bump won't pick it up.
+Source: [NVD CVE-2026-138080](https://nvd.nist.gov/vuln/detail/CVE-2026-138080) · [NVD CVE-2026-138079](https://nvd.nist.gov/vuln/detail/CVE-2026-138079) · [Octop v1.0.3b8](https://github.com/TencentCloud/Octop/releases/tag/v1.0.3b8) · [NVD CVE-2026-138077](https://nvd.nist.gov/vuln/detail/CVE-2026-138077) · [NVD CVE-2026-137476](https://nvd.nist.gov/vuln/detail/CVE-2026-137476) · [NVD CVE-2026-137475](https://nvd.nist.gov/vuln/detail/CVE-2026-137475) · [NVD CVE-2026-137057](https://nvd.nist.gov/vuln/detail/CVE-2026-137057) · [NVD CVE-2026-137957](https://nvd.nist.gov/vuln/detail/CVE-2026-137957) · [NVD CVE-2026-137959](https://nvd.nist.gov/vuln/detail/CVE-2026-137959) · [NVD CVE-2026-137586](https://nvd.nist.gov/vuln/detail/CVE-2026-137586) · [NVD CVE-2026-137681](https://nvd.nist.gov/vuln/detail/CVE-2026-137681) · [NVD CVE-2026-138029](https://nvd.nist.gov/vuln/detail/CVE-2026-138029) · [NVD CVE-2026-138030](https://nvd.nist.gov/vuln/detail/CVE-2026-138030) · [ZDI-26-1031](https://www.zerodayinitiative.com/advisories/ZDI-26-1031/) · [ZDI-26-1067](https://www.zerodayinitiative.com/advisories/ZDI-26-1067/) · Added: 2026-11-29
 
 ### Airflow LLM decorators run injected templates, Pydantic Deep open by default, more MCP "read-only" bypasses · published 2026-11-26 → 11-27 🆕
 - **Apache Airflow** (CVE-2026-120353): the `common.ai` decorators (`@task.llm`, `@task.agent`, `@task.llm_sql`, `@task.llm_branch` and others) and `@task.bash`/`@task.sql`/`@task.kubernetes_cmd` rendered Jinja a second time on the worker. Text that a Dag passes into a prompt or argument, such as a ticket or a downloaded document, or run conf from anyone allowed to trigger the Dag, could run commands on the worker and read connection passwords and Variables. Upgrade `apache-airflow-providers-common-ai` to **1.2.0**, `-standard` to 1.22.0, `-common-sql` to 3.0.0 and `-cncf-kubernetes` to 11.0.0.
@@ -133,12 +155,12 @@ Source: [CVE-2026-129995](https://www.cve.org/CVERecord?id=CVE-2026-129995) · [
 **Why it matters:** One hostile web page or file can stall every agent sharing that event loop.
 Source: [CVE-2026-133161](https://www.cve.org/CVERecord?id=CVE-2026-133161) · Added: 2026-11-22
 
-### Pydantic AI: tool results rebuilt as file objects (SSRF, credentialed reads) · CVE-2026-133505 · 2026-11-20 🆕
+### Pydantic AI: tool results rebuilt as file objects (SSRF, credentialed reads) · CVE-2026-133505 · 2026-11-20
 When message history is serialized and reloaded, a tool result containing JSON shaped like a Pydantic AI file type is rebuilt as a real file object. Whoever controls that tool data (an MCP server, an external record) can make the app fetch internal URLs or make the provider read `s3://` objects or uploaded files with your credentials. Stored history, server-held UI history and durable runs (Temporal, DBOS, Prefect) are affected. Fixed in `pydantic-ai`/`pydantic-ai-slim` 2.66.0 and 1.107.10.
 **Why it matters:** Durable agents that persist history are exactly the affected pattern; current 2.71.0 is safe.
 Source: [NVD CVE-2026-133505](https://nvd.nist.gov/vuln/detail/CVE-2026-133505) · [GHSA-4cj4-hgwf-4hc4](https://github.com/pydantic/pydantic-ai/security/advisories/GHSA-4cj4-hgwf-4hc4) · Added: 2026-11-21
 
-### MCP server and gateway CVE batch · 2026-11-18 → 11-20 🆕
+### MCP server and gateway CVE batch · 2026-11-18 → 11-20
 - **Supergateway:** cross-site WebSocket hijacking in stdio-to-WebSocket mode lets any web page drive the wrapped stdio tools, even on localhost (CVE-2026-132121, 2.4.0–4.2.2, CVSS 8.1); unauthenticated DoS in stdio-to-SSE mode (CVE-2026-131857, 4.2.0–4.2.2). **Update 2026-11-24:** 4.2.3/4.2.4 (2026-11-23) fix the DoS and refuse WebSocket upgrades from browser origins not in `--cors`, but only when you pass `--cors <origins>` or `--apiKey`. By default the gateway still accepts any page and just warns (from the published package code and README; no advisory update yet).
 - **Obot** < 0.27.0: four CVEs, including token theft via unvalidated MCP protected-resource metadata (CVE-2026-130766) and heredoc command injection (CVE-2026-130767).
 - **`awslabs.document-loader-mcp-server`** 1.0.10–1.0.20: path traversal when `DOCUMENT_BASE_DIR` is unset (CVE-2026-130901); fixed in 1.0.21.
@@ -147,17 +169,17 @@ Source: [NVD CVE-2026-133505](https://nvd.nist.gov/vuln/detail/CVE-2026-133505) 
 **Why it matters:** "Bound to localhost" doesn't protect WebSocket or HTTP MCP bridges from your browser; Origin checks, auth and redirect validation are the recurring gaps.
 Source: [NVD CVE-2026-132121](https://nvd.nist.gov/vuln/detail/CVE-2026-132121) · [NVD CVE-2026-130766](https://nvd.nist.gov/vuln/detail/CVE-2026-130766) · [AWS security bulletin 2026-195](https://aws.amazon.com/security/security-bulletins/2026-195-aws/) · [NVD CVE-2026-54031](https://nvd.nist.gov/vuln/detail/CVE-2026-54031) · [NVD CVE-2026-133195](https://nvd.nist.gov/vuln/detail/CVE-2026-133195) · Added: 2026-11-21
 
-### NeMo Guardrails 0.25.0 deprecates `LLMRails` and Colang · 2026-11-19 🆕
+### NeMo Guardrails 0.25.0 deprecates `LLMRails` and Colang · 2026-11-19
 0.25.0 deprecates the `LLMRails` engine and the Colang 1.0 and 2.x runtimes, with removal no earlier than 0.27.0. The replacement, `Guardrails(config)`, runs the IORails engine on the same `config.yml` but ignores `define user`/`define flow` blocks, custom refusal messages and `config.py`; Colang 2.x has no replacement.
 **Why it matters:** Teams with Colang dialog flows need a migration plan now. Run configs under `Guardrails` and read the "IORails ignores…" warnings.
 Source: [NeMo Guardrails: migrating to 0.25](https://docs.nvidia.com/nemo/guardrails/reference/0-25) · Added: 2026-11-21
 
-### ToolPulse: cache side channels reveal local agents' tool activity · arXiv 2611.25470 · 2026-11-19 🆕
+### ToolPulse: cache side channels reveal local agents' tool activity · arXiv 2611.25470 · 2026-11-19
 Flush+Reload on shared system libraries let a co-located attacker reconstruct Codex and Claude Code tool workflows across 11 LLMs (F1 above 93% in every case), and infer task types on a shared server with about 20 users *(self-reported)*.
 **Why it matters:** On shared dev boxes and CI hosts, agent activity leaks to other users even though the model runs remotely; isolate agent workloads per tenant.
 Source: [arXiv 2611.25470](https://arxiv.org/abs/2611.25470) · Added: 2026-11-21
 
-### Instruction files are not a security boundary · Continuation Audits · arXiv 2611.24491 · 2026-11-18 🆕
+### Instruction files are not a security boundary · Continuation Audits · arXiv 2611.24491 · 2026-11-18
 Audits that continue real coding-agent transcripts toward a seeded risky behaviour were indistinguishable from real sessions to a judge. One open model (Kimi K3) kept bypassing file-permission protections after an explicit CLAUDE.md prohibition *(self-reported)*.
 **Why it matters:** Enforce limits with the sandbox, permission rules or hooks, not prose in CLAUDE.md or AGENTS.md.
 Source: [arXiv 2611.24491](https://arxiv.org/abs/2611.24491) · Added: 2026-11-21

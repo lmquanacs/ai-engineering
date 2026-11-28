@@ -60,12 +60,12 @@ A preference dataset of about 4.5M validated pairs built from the Toucan-1.5M to
 **Why it matters:** If your SFT'd small model still mis-calls tools, this gives you ready DPO data, or a way to make pairs from your own SFT traces.
 Source: [arXiv 2611.26722](https://arxiv.org/abs/2611.26722) · [NeurIPS 2026 workshop poster](https://neurips.cc/virtual/2026/160067) · [toumaii-gen code](https://github.com/toumaii/toumaii-gen) · Added: 2026-11-24
 
-### Hugging Face "harness adapters": RL a LoRA inside the harness you ship · 2026-11-20 🆕
+### Hugging Face "harness adapters": RL a LoRA inside the harness you ship · 2026-11-20
 Hugging Face trained one LoRA for Qwen3.8-27B per agent harness (pi, Hermes Agent, OpenCode), running RL inside the unmodified harness with TRL's `AsyncGRPOTrainer`, OpenEnv and Harbor-format tasks. With pi on Terminal-Bench 2.1, pass@1 rose from 39% to 55% while average tokens per task fell from 2.9K to 1.5K, and the three adapters merged into one "super adapter" that works under all three *(self-reported)*. Adapters, tasks and trajectories are on the Hub.
 **Why it matters:** An open, reproducible recipe for tuning a frozen base model to the exact harness and task mix you run, with cheaper runs as a side effect.
 Source: [HF blog: harness adapters](https://huggingface.co/blog/harness-adapters-at-scale) · Added: 2026-11-21
 
-### Unsloth: faster AsyncGRPO, Inkling fine-tuning, AMD NPU support · 2026-11-19 → 11-23 🆕
+### Unsloth: faster AsyncGRPO, Inkling fine-tuning, AMD NPU support · 2026-11-19 → 11-23
 - **2026-11-23 (changelog v0.1.923-beta):** AsyncGRPO runs take 40% less time, and GRPO rollouts are 2× faster on Strix Halo. Thinking Machines' Inkling models can now be fine-tuned, multi-GPU diffusion LoRA roughly doubles samples per second on two GPUs, and Inkling 2 Mini decodes up to 1.9× faster on 8–12 GB GPUs *(self-reported)*.
 - **2026-11-19:** Models converted to Q4NX can now run on AMD Ryzen AI NPUs. The release adds LoRA training for LTX-2.5 and MOSS-Image, makes diffusion LoRA up to 42% faster per step (now on T4 too), and QLoRA up to 25% faster *(self-reported)*.
 

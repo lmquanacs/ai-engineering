@@ -1,6 +1,6 @@
 # Open-weight model providers
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-29_
 
 > Where to call GLM, DeepSeek, Kimi, Qwen, MiniMax and MiMo models: the labs' own APIs and coding plans, OpenAI- and Anthropic-compatible base URLs, which third-party hosts serve which model (and at what precision), routers, and how to wire them into AI SDK, Pydantic AI, Spring AI and LangChain4j. Launches and benchmarks are in [LLM news](../news/README.md). Frontier prices and self-hosting are in [Inference, cost & serving](../cost-and-serving/README.md). DeepSeek API feature changes are in [LLM APIs](../../build/llm-apis/README.md). Bedrock availability is in [AWS](../../platforms/aws/README.md).
 
@@ -66,6 +66,11 @@ More libraries: [Libraries](../../build/libraries/README.md).
 ## 🗞️ Latest
 
 <!-- newest first -->
+
+### `qwen4-max-preview` retired: the ID now routes to Qwen4-Max at the full price · 2026-11-25 (missed earlier) 🆕
+Alibaba Model Studio retired `qwen4-max-preview` (Token Plan) on 2026-11-25. Requests to the old ID are now routed to Qwen4-Max and billed at the standard `qwen4-max` rate, so the preview's limited-time discount is gone. The same page shows `qwen4-max` added in the US (Virginia) region on 2026-11-20. It also lists a new `decision-model`, for classification, yes/no and scoring with probability outputs, in Singapore and Virginia (11-25) and Beijing (11-26).
+**Why it matters:** if you still send the preview ID, your bill went up without any error. Switch to `qwen4-max` explicitly and re-check your budget. US-based teams can now call Qwen4-Max in Virginia. The "Who serves what" table is unchanged.
+Source: [Model Studio: model releases and updates](https://www.alibabacloud.com/help/en/model-studio/newly-released-models) · read 2026-11-29 · Added: 2026-11-29
 
 ### DeepSeek V4.1 Flash reaches AI Gateway and OpenRouter under dated IDs · table refresh 🆕
 The routers now list DeepSeek's current Flash model, so the last "not confirmed" Gateway cell is filled. AI Gateway's model list has `deepseek/deepseek-v4.1-flash` and the dated `deepseek/deepseek-v4.1-flash-1017`, plus `-fast` and `-1017-ultrafast` variants. OpenRouter lists `deepseek/deepseek-v4.1-flash` and `deepseek/deepseek-v4.1-flash-1017`. Other table fixes today: DeepSeek's own pricing page now confirms the OpenAI-format base URL `https://api.deepseek.com`, and says the legacy names `deepseek-v4-flash` and `deepseek-v4-flash-vision-exp` are served by V4.1-Flash-1017 at the Flash price. The AI SDK has an official `@ai-sdk/alibaba` provider for Qwen. AI Gateway also carries `moonshotai/kimi-k3.1-pro-highspeed`.

@@ -55,12 +55,12 @@ GPT-Live-1 and GPT-Live-1.1 WebRTC sessions can enter a standby mode that pauses
 **Why it matters:** Long-open voice sessions (call centres, assistants left running) stop doing inference work while nobody is talking.
 Source: [OpenAI API changelog](https://developers.openai.com/api/docs/changelog) · Added: 2026-11-22
 
-### Google: tool retrieval for the Gemini Interactions API (preview) · 2026-11-19 🆕
+### Google: tool retrieval for the Gemini Interactions API (preview) · 2026-11-19
 Mark function or `mcp_server` tools with `defer_loading: true` and add a `{"type": "tool_search"}` tool: the model sees only each deferred tool's name and description and loads the full schema when it needs it, within the same request (`execution: "client"` lets your app run the lookup). Works with Gemini 3.6 and later, including Gemini 4. No separate fee: enabling it adds a small fixed block of input tokens, and each loaded schema is billed as input for the rest of the conversation.
 **Why it matters:** Agents with large tool or MCP catalogues stop paying for every schema on every turn; it's the same deferred-loading pattern Anthropic and OpenAI already offer.
 Source: [Google blog: Gemini API tool retrieval](https://blog.google/innovation-and-ai/technology/developers-tools/gemini-api-tool-retrieval/) · Added: 2026-11-21
 
-### Google: logprobs requests to Gemini 4 now fail with 400 (user-reported) · 2026-11-20 🆕
+### Google: logprobs requests to Gemini 4 now fail with 400 (user-reported) · 2026-11-20
 Developers report that since about 02:00 UTC on 2026-11-20, requests asking for logprobs on `gemini-4-hydrogen`, `-argon`, `-carbon` and `-neon` return 400. There is no changelog entry, and the forum reply saying logprobs are unsupported is not from a confirmed Google account.
 **Why it matters:** Confidence scoring and judge pipelines that read Gemini logprobs will break; the [Decisions API](../../models/news/README.md#-new-techniques) is Google's probability-returning alternative.
 Source: [Google AI Developers Forum thread](https://discuss.ai.google.dev/t/logprobs-turned-off-without-notice-for-gemini-4-hydrogen-argon-carbon-and-neon/203009) (not a vendor announcement) · Added: 2026-11-21

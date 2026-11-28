@@ -1,6 +1,6 @@
 # Agent infrastructure & runtimes
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-29_
 
 > Where agents actually run: sandboxes for untrusted code, durable execution for long runs, hosting, and identity and permissions. This is the layer between "I wrote an agent" and "it runs safely in production".
 
@@ -57,6 +57,11 @@ Source: [Upstash: sandbox providers for AI agents](https://upstash.com/blog/best
 
 ## 📰 Recent releases
 
+### E2B SDK 2.65–2.66: `sandbox.git` deprecated, resizable sandbox memory · 2026-11-26 (missed earlier) 🆕
+In the JS and Python SDKs, 2.65.0 deprecates every `sandbox.git` method in favour of running `git` through `sandbox.commands.run()`, and adds `Template.getInfo` and `listBuilds`. 2.66.0 makes memory resizable. Build a template with `maxMemoryMB`, set `memoryMB` per sandbox, and change memory or CPU when you resume a paused sandbox with `Sandbox.connect` (`onResume: {action, memoryMB, cpuCount}`).
+**Why it matters:** move any agent tooling built on `sandbox.git` to shell commands before the methods are removed. A sandbox can now start small and get more memory when it resumes for a heavy step, such as a build or test run, without a new template.
+Source: [E2B JS SDK changelog](https://github.com/e2b-dev/E2B/blob/main/packages/js-sdk/CHANGELOG.md) · Added: 2026-11-29
+
 ### Docker Sandboxes: saved-mount symlink swap, fixed in 0.54.0 · CVE-2026-126139 · published 2026-11-26 🆕
 When Docker Sandboxes (`sbx`) restarted a sandbox or swapped its kit, it looked up saved mount paths again. Anyone who could write to a shared workspace could replace a parent folder with a symlink and point another sandbox's mount at a different host directory, which that sandbox could then read and, on read-write mounts, change (CVSS 4.0 5.3). Kit-change replay arrived in 0.35.0 and restart replay in 0.45.0. Since **0.54.0** (2026-11-16), a sandbox won't start if a saved mount now resolves somewhere else; remove the mount with `sbx umount` and mount the intended folder again. 0.54.0 also stops crafted host or user names in the generated SSH config from running shell commands (rerun `sbx setup ssh`), and moves clone-mode Git fetches off an unauthenticated localhost TCP port. The current release is 0.54.1 (2026-11-24).
 **Why it matters:** If several coding agents share a writable workspace on one machine, one prompt-injected agent could reach another sandbox's host mounts. Upgrade `sbx`, and don't let sandboxes share writable folders that are the parents of other sandboxes' mounts.
@@ -97,12 +102,12 @@ Sources: [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/nit
 **Why it matters:** Unpinned installs break existing integrations; pin `daytona<1` until you migrate.
 Source: [daytona on PyPI](https://pypi.org/project/daytona/) · Added: 2026-11-22
 
-### External sandboxes for local coding agents · Prime Radiant · 2026-11-16 🆕
+### External sandboxes for local coding agents · Prime Radiant · 2026-11-16
 The agent (Claude Code, Codex or Pi) stays on your machine but sends every command to a separate Linux sandbox over a localhost API. Three implementations share one protocol (v86/WebAssembly, Apple Containers, Microsoft Quicksand/QEMU), each with mounted folders only, no network by default, an allow-list proxy, and credential substitution so the agent never sees real API keys.
 **Why it matters:** A practical way to run less-trusted or local models without handing them your laptop; keys injected at the proxy are out of reach of prompt injection.
 Source: [Prime Radiant blog](https://blog.primeradiant.com/external-sandboxes-for-coding-agents/) · [Simon Willison](https://simonwillison.net/2026/Nov/17/external-sandboxes-for-coding-agents/) · Added: 2026-11-21
 
-### Per-session runtimes run out of sessions, not CPU · arXiv 2611.26480 · 2026-11-19 🆕
+### Per-session runtimes run out of sessions, not CPU · arXiv 2611.26480 · 2026-11-19
 Measured on Bedrock AgentCore: agents waited a median 2.7 s per model reply and computed for an estimated 5–40 ms, yet each conversation holds its own VM, which stayed reserved about 15 minutes after a 33-second conversation unless the client closed it *(as reported)*.
 **Why it matters:** Close sessions explicitly when a conversation ends, and size quotas by concurrent conversations. More in [Research](../../learn/research/README.md).
 Source: [arXiv 2611.26480](https://arxiv.org/abs/2611.26480) · Added: 2026-11-21

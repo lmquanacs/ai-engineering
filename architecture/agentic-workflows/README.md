@@ -59,7 +59,7 @@ RI-Bench tests whether a "senior" agent actually weighs, verifies and relays its
 **Why it matters:** In orchestrator–worker and reviewer-committee setups, a good final answer can hide poor aggregation. Test the lead's weighing and caveat-passing directly, and don't let it count votes. → [Research](../../learn/research/README.md)
 Source: [arXiv 2611.27139](https://arxiv.org/abs/2611.27139) · Added: 2026-11-24
 
-### Evolve the harness before the weights · arXiv 2611.25380 · 2026-11-19 🆕
+### Evolve the harness before the weights · arXiv 2611.25380 · 2026-11-19
 The authors optimise the system prompt, tool schemas, skill library and planning scaffold with GEPA while the model stays frozen, on SWE-bench Verified, OfficeBench and Terminal-Bench with a Claude Code-style agent. Weight updates gave the biggest single gains, harness evolution recovered most of them for a small fraction of the compute, and both together did best. Hugging Face's same-week [harness adapters](../../models/fine-tuning/README.md#-releases) point the same way from the training side *(both self-reported)*.
 **Why it matters:** If you can't fine-tune, optimising prompts and tool schemas inside your own harness is the cheap way to get most of the gain.
 Source: [arXiv 2611.25380](https://arxiv.org/abs/2611.25380) · Added: 2026-11-21

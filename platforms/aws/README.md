@@ -1,6 +1,6 @@
 # AWS for AI engineering
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-11-29_
 
 > Everything on AWS that matters to AI engineers: Bedrock models, AgentCore (the agent runtime platform), Strands Agents, Kiro, AWS MCP servers, and how they connect to Spring, Python and TypeScript apps. **re:Invent 2026 runs 30 Nov – 4 Dec**, so expect a large wave of launches.
 
@@ -8,9 +8,11 @@ _Last updated: 2026-11-27_
 
 | When | What | Do this |
 |---|---|---|
-| **2026-11-30 → 12-04** | **AWS re:Invent 2026**, Las Vegas | Watch the keynotes, then read the daily digests that week for the developer-relevant launches. ([event summary](https://ecorpit.com/aws-reinvent-2026-keynotes-what-to-watch/)) |
+| **2026-11-30 → 12-04** | **AWS re:Invent 2026**, Las Vegas | Watch the keynotes (Las Vegas time): Developer Mon 30 Nov 7:30 PM, CEO (Matt Garman) Tue 1 Dec 8:30 AM, Data & AI (Swami Sivasubramanian) Wed 2 Dec 8:30 AM, Technical Innovations Thu 3 Dec 8:30 AM. Then read the daily digests that week for the developer-relevant launches. ([official keynotes page](https://aws.amazon.com/events/reinvent/sessions/keynotes/)) |
 | now | Amazon Q Developer is being replaced by **Kiro**: new sign-ups blocked since 2026-05-15, end of support for plugins and subscriptions on **2027-04-30** | Plan the migration of IDE plugins and team subscriptions to Kiro. ([Enterprise DNA](https://enterprisedna.co/resources/news/aws-kiro-replaces-amazon-q-developer-spec-driven-2026)) |
 | now (since 2026-11-12) | New **AgentCore runtimes default to the next-generation runtime (V2)** in 19 Regions; existing runtimes stay on V1 until you move them | Set `platformVersion` explicitly in your IaC: `V2` to migrate an existing runtime on update, `V1` to keep a new one on the old platform. ([What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/new-agentcore-runtime-default/)) |
+| **2026-11-30** | TwelveLabs **Marengo Embed 2.7** (`twelvelabs.marengo-embed-2-7-v1:0`) reaches end of life on Bedrock | If you embed video with it, move to a current Marengo version. Vectors from different models don't mix, so re-embed. ([legacy models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html)) |
+| **2027-05-23** | **Claude Opus 4.5 on Bedrock** (`anthropic.claude-opus-4-5-20251101-v1:0`, all commercial Regions) reaches end of life. It has been Legacy since 2026-11-23, with public extended access from 2027-02-23. Anthropic's own API retires it earlier, on 2027-01-22 | Move to Opus 5.5. Bedrock users get four months more than the Anthropic API. ([legacy models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html)) |
 | **2027-04-08** | **Claude Sonnet 4.5 on Bedrock** (`anthropic.claude-sonnet-4-5-20250929-v1:0` and its `us.`/`eu.`/`au.`/`jp.`/`global.` profiles) reaches end of life; Legacy since 2026-10-08, public extended access from 2027-01-08 (GovCloud: 2027-04-27). Anthropic's own API retires it on 2026-11-30, but Bedrock calls keep working until then | Move to Sonnet 5.5 at your own pace; after end of life calls fail with `ResourceNotFoundException`. ([legacy models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-lifecycle-legacy.html)) |
 | if adopting the managed AWS MCP Server | Overlapping tools with `aws-api-mcp-server` and `aws-knowledge-mcp-server` | Remove those two from your MCP config, because duplicate tool names confuse agents. ([dev.to guide](https://dev.to/jangwook_kim_e31e7291ad98/aws-mcp-server-ga-secure-aws-api-access-for-ai-agents-2bia)) |
 
@@ -97,7 +99,7 @@ strands-decider serve StrandsAgents/strands-decider-E4B-gemma4-v2-2611 --port 80
 Sources: [Strands blog: Decider v2](https://strandsagents.com/blog/introducing-strands-decider-v2/) · [SiliconANGLE](https://siliconangle.com/2026/11/23/aws-is-making-ai-agents-more-decisive-and-secure-with-its-latest-strands-updates/) · Added: 2026-11-24
 
 ### Strands Harness SDK + Strands harness
-A model-driven agent SDK for **Python and TypeScript** (Apache-2.0), now described as an "agent harness" with behavioural middleware and sandboxed execution. **Strands harness** (released 2026-09-21) is a ready-made, general-purpose agent built on the SDK. Latest versions: `strands-agents` 1.67.0 (2026-11-25), `@strands-agents/sdk` 1.26.0 (2026-11-19), `strands-harness` 0.5.0 (2026-11-23) and `strands-decider` 0.4.0 (2026-11-20), checked on PyPI and npm on 2026-11-26.
+A model-driven agent SDK for **Python and TypeScript** (Apache-2.0), now described as an "agent harness" with behavioural middleware and sandboxed execution. **Strands harness** (released 2026-09-21) is a ready-made, general-purpose agent built on the SDK. Latest versions: `strands-agents` 1.68.0 (2026-11-27), `@strands-agents/sdk` 1.27.0 (2026-11-27), `strands-harness` 0.6.0 (2026-11-27; now requires `strands-agents[otel]>=1.67.0`) and `strands-decider` 0.4.0 (2026-11-20), checked on PyPI and npm on 2026-11-29. No release notes for the 11-27 versions were published at that time.
 ```bash
 pip install strands-agents strands-agents-tools   # SDK
 pip install strands-harness                       # assembled agent
@@ -124,9 +126,10 @@ In V3 sessions, a new **SubagentStop** hook runs when a dispatched subagent fini
 **Why it matters:** A SubagentStop hook can make each subagent run its checks (tests, lint) before it reports back, instead of relying on the parent agent to remember.
 Sources: [Kiro CLI 3.6 changelog](https://kiro.dev/changelog/cli/3-6/) · [Hook types](https://kiro.dev/docs/hooks/types/#subagent-stop-cli-v3-only) · Added: 2026-11-25
 
-### Kiro cloud sessions can reach your VPC; Kiro for VS Code · 2026-11-19 → 11-20 🆕
+### Kiro cloud sessions can reach your VPC; Kiro for VS Code · 2026-11-19 → 11-20
 Admins can connect Kiro cloud sessions to private resources in an Amazon VPC (Enterprise plan with IAM Identity Center profiles in `us-east-1`; the profile must use Controls). Also new: IDE 1.5.11 with Remote SSH and Dev Containers, and Kiro for VS Code 1.5.0 (details in [Coding agents](../../build/coding-agents/README.md)).
 **Why it matters:** Cloud agents can work against private databases and services without exposing them publicly.
+**Update 2026-11-29:** GPT 6 Luna is now rolling out to Kiro Enterprise in preview. It has a 1M-token context window and a 0.2× credit multiplier, rising to 0.4× for requests over 272K tokens. Inference runs in the US only, and access is limited. It is the cheaper option to point credit-pool users at ([Kiro changelog](https://kiro.dev/changelog/models/gpt-6-luna-for-enterprise/), 2026-11-27).
 Source: [Kiro changelog](https://kiro.dev/changelog/) · Added: 2026-11-21
 
 ### Kiro IDE 1.4.236: permission hook and GitLab installs · 2026-11-18
@@ -149,6 +152,11 @@ November brought Kiro CLI 3.0.0–3.1.0. October added a **local command sandbox
 Sources: [Kiro changelog](https://kiro.dev/changelog/dev-server-and-spec-workflows/) · [AWS Japan SA deck, Oct](https://speakerdeck.com/inariku/kiro-update-2026-10-en) · [Nov deck](https://speakerdeck.com/inariku/kiro-update-2026-11-en) · Added: 2026-11-18
 
 ## 🖥️ Self-hosted models on AWS
+
+### Amazon Neptune Graph Sessions GA: a small graph per agent or conversation that scales to zero · 2026-11-27 🆕
+Graph Sessions is a new compute mode for Neptune Analytics. Each agent, user or task can get its own graph without the 16 m-NCU minimum of a provisioned graph. Graphs start at 4 or 8 s-NCU, can use up to twice that in memory, and are billed for the memory they use. After 15 minutes idle a graph scales to zero, then resumes in seconds with its data. You query it with openCypher and create it from the console, CLI or SDKs.
+**Why it matters:** per-session GraphRAG or graph-shaped agent memory becomes cheap enough to keep between conversations, with no reload. The announcement gives no prices or Regions, so check the pricing page before you design around it. See also [RAG & retrieval](../../architecture/rag-and-retrieval/README.md) and [Context & memory](../../architecture/context-and-memory/README.md).
+Source: [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-neptune-graph-sessions-generally-available) · Added: 2026-11-29
 
 ### Lambda durable functions can drive Lambda MicroVMs (developer preview) · 2026-11-25 🆕
 A new extension to the AWS Durable Execution SDK (TypeScript and Python) adds durable operations that run tasks in Lambda MicroVMs, one per task or as a session where tasks share files and memory. The durable function owns the MicroVM lifecycle: it checkpoints each task, retries failures, refreshes MicroVM tokens and can run several MicroVMs in parallel, triggered from SQS or EventBridge. An optional worker library inside your MicroVM image receives tasks and reports results. AWS says not to use the preview in production.
@@ -190,7 +198,7 @@ A new asynchronous Textract API (`StartDocumentInsights`): you describe fields i
 **Why it matters:** Grounded, auditable extraction for document pipelines and RAG ingestion without building OCR, splitting and LLM prompting yourself. Set your auto-accept threshold on a sample of your own documents. More on parsers: [RAG & retrieval](../../architecture/rag-and-retrieval/README.md).
 Source: [AWS ML blog](https://aws.amazon.com/blogs/machine-learning/announcing-amazon-textract-insights-verifiable-generative-ai-for-documents/) · Added: 2026-11-23
 
-### SageMaker AI inference routers: cross-Region failover for your own endpoints · 2026-11-18 🆕
+### SageMaker AI inference routers: cross-Region failover for your own endpoints · 2026-11-18
 An inference router is a Regional resource you call instead of an endpoint; it sends each request to a healthy endpoint or inference component for the same model, in another Region or account, preferring local destinations and shifting traffic when they throttle or return 5xx. The response header `X-Amzn-SageMaker-Invoked-Routing-Reason` says where it went. Limits: no response streaming, 60 s per real-time request (use `InvokeInferenceRouterAsync` for longer), 5 routers per account per Region; calls use the `sagemaker-inference-router-runtime` client. No extra charge.
 **Why it matters:** Bedrock-style cross-Region failover for self-hosted LLMs; only add destinations where your data may go.
 Source: [SageMaker docs: inference router](https://docs.aws.amazon.com/sagemaker/latest/dg/inference-router.html) · Added: 2026-11-21
@@ -217,7 +225,7 @@ Two pieces (missed earlier). The API Gateway **API Portal** finds AI endpoints a
 **Why it matters:** A quick way to find shadow MCP servers your teams exposed and put a protocol-aware filter in front of them without writing rules. Guardrails calls on every request add cost and latency, so measure both before you turn on content inspection everywhere. Patterns: [AI security](../../architecture/security/README.md).
 Source: [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/waf-ai-endpoint-discovery-protection/) · Added: 2026-11-26
 
-### Amazon Cognito: client ID metadata documents (CIMD) for MCP clients · 2026-11-19 🆕
+### Amazon Cognito: client ID metadata documents (CIMD) for MCP clients · 2026-11-19
 A client can use an HTTPS URL as its client ID and publish a JSON metadata document there; Cognito validates it at sign-in, and CIMD policies map URL patterns to your app clients, limiting scopes and grant types to what both allow. Needs the Essentials or Plus plan.
 **Why it matters:** An MCP server behind Cognito can accept AI assistants by allow-listing their metadata URL instead of registering an app client per assistant.
 Source: [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/cognito-client-id-metadata-documents/) · Added: 2026-11-21

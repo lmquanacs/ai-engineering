@@ -1,6 +1,6 @@
 # Inference, cost & serving
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-29_
 
 > What models cost, how to pay less, and how to serve open models yourself. Prices are list prices in USD per 1M tokens unless stated, and they change often, so check the provider's page before you budget.
 
@@ -69,6 +69,11 @@ Since 2026-11-13, any Gemini 4 completion over 32K tokens is billed for the toke
 Source: [Vertex pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) · Added: 2026-11-23
 
 ## 🖥️ Self-hosting & serving
+
+### Ollama v0.40.18 drops JetPack 5; v0.40.19 speeds up Inkling 2 · 2026-11-24 → 11-26 (missed earlier) 🆕
+v0.40.18 moves the bundled llama.cpp to b12651 and removes JetPack 5 support. It also speeds up Inkling 2 decode, prefill and draft rounds on Metal. v0.40.19 makes short Inkling 2 histories, draft proposals and conversation snapshots faster, and bumps the bundled llama-server again (the target build isn't stated).
+**Why it matters:** Jetson devices still on JetPack 5 lose support from 0.40.18, so pin `<0.40.18` or move to JetPack 6 first. The llama.cpp b12651 that 0.40.18 bundles is older than b12658, which fixes the llama.cpp RPC server bug (see [AI security](../../architecture/security/README.md)). That matters only if you expose an RPC server yourself.
+Source: [Ollama v0.40.18](https://github.com/ollama/ollama/releases/tag/v0.40.18) · [Ollama v0.40.19](https://github.com/ollama/ollama/releases/tag/v0.40.19) · Added: 2026-11-29
 
 ### Inkling 2 Mini on one RTX PRO 6000: vLLM nightly + DSpark speculative decoding · 2026-11-25 (missed earlier) 🆕
 Hugging Face had a coding agent tune serving of Inkling 2 Mini on a single 96 GB RTX PRO 6000 (sm120, a card the published recipes don't target). Single-user decode rose from about 136 to 190.6 tok/s and 8-user throughput from about 570 to 716 tok/s, using vLLM nightly with the bundled DSpark drafter (7 draft tokens, probabilistic draft sampling). Greedy outputs matched the non-speculative run byte for byte *(self-reported)*. vLLM beat SGLang on this card and varied much less between runs. The drafter needs exactly 7 speculative tokens, and greedy draft sampling was 11% slower at temperature 1.0.

@@ -1,6 +1,6 @@
 # LLM APIs & structured output
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-30_
 
 > The provider API features you write code against: structured outputs, tool calling, streaming, batch and files, and the breaking changes between versions. Model launches live in [LLM news](../../models/news/README.md); prices in [Inference & cost](../../models/cost-and-serving/README.md).
 
@@ -45,12 +45,16 @@ Enterprise Frontier Safeguards (EFS) is now in beta on Claude Platform, Claude P
 **Why it matters:** It is the route to ZDR-style data handling for teams that need it. If you enable it, wire up the storage webhooks, because a misconfigured bucket is now something you have to monitor.
 Source: [Claude release notes](https://platform.claude.com/docs/en/release-notes/overview) · [EFS setup guide](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/setup-console) · Added: 2026-11-24
 
-### OpenAI: `/v1/prompts`, Evals API and Agent Builder shut down 2026-11-30 🆕
-Announced on 2026-06-03 and still on the deprecations page: reusable prompt objects (`/v1/prompts`), the Evals dashboard, API and graders, and Agent Builder all stop working on 2026-11-30. OpenAI's suggested replacements are prompt text kept in your own code, Promptfoo for evals, and the Agents SDK or ChatKit for Agent Builder flows.
-**Why it matters:** Code that references stored prompt IDs or calls the Evals API breaks next Monday. Grep for them now. Model retirements on the same page are in [LLM news](../../models/news/README.md#-action-items).
-Source: [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations) · Added: 2026-11-24
+### OpenAI: `/v1/prompts`, Evals API and Agent Builder shut down today, 2026-11-30 🆕
+Announced on 2026-06-03, the shutdown takes effect today. Reusable prompt objects (`/v1/prompts`) and Agent Builder are marked deprecated, and the Evals dashboard, API and graders are listed as read-only. The deprecations page now gives these replacements:
+- **Prompts:** move prompt content into your application code (there is a migration guide).
+- **Evals:** Promptfoo. Fine-tuning graders follow the separate fine-tuning timeline.
+- **Agent Builder:** the Agents SDK or ChatGPT Workspace Agents, with a migration guide. ChatKit remains available.
 
-### OpenAI: standby mode for GPT-Live WebRTC sessions · 2026-11-19 🆕
+**Why it matters:** code that sends stored prompt IDs or calls the Evals API stops working from today. Grep for stored prompt IDs and Evals API calls. Evals are already read-only, so move eval runs to another tool now. Model retirements on the same page are in [LLM news](../../models/news/README.md#-action-items).
+Source: [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations) (checked 2026-11-30) · Added: 2026-11-24 · Updated: 2026-11-30
+
+### OpenAI: standby mode for GPT-Live WebRTC sessions · 2026-11-19
 GPT-Live-1 and GPT-Live-1.1 WebRTC sessions can enter a standby mode that pauses inference while the session is inactive and resumes when someone speaks. The same changelog entry adds `gpt-live-1.1`, which you select in an existing Live session configuration (`v1/live/sessions`); see [LLM news](../../models/news/README.md).
 **Why it matters:** Long-open voice sessions (call centres, assistants left running) stop doing inference work while nobody is talking.
 Source: [OpenAI API changelog](https://developers.openai.com/api/docs/changelog) · Added: 2026-11-22
@@ -92,7 +96,7 @@ Requests that declare the older `computer_20251124` tool now return 400 on every
 **Why it matters:** Computer-use integrations stop working until migrated. → [Voice & multimodal](../voice-and-multimodal/README.md)
 Source: [Claude docs: migrate from computer_20251124](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool#migrate-from-computer-20251124) · Added: 2026-11-20
 
-Library check (PyPI, 2026-11-28): Instructor 1.18.0 (above) is still the latest. Outlines (1.3.3) and BAML (`baml-py` 0.226.3) have no new releases. Changelog check (2026-11-28): Anthropic's newest entry is 2026-11-23, OpenAI's 2026-11-24, xAI's 2026-11-19 and DeepSeek's 2026-11-13, so none has API-feature entries after the ones above. OpenAI's 2026-11-24 entries (healthcare model configurations and a `chat-latest` update) are model news → [LLM news](../../models/news/README.md).
+Library check (PyPI, 2026-11-30): Instructor 1.18.0 (above) is still the latest; Outlines (1.3.3) and BAML (`baml-py` 0.226.3) have no new releases. Changelog check (2026-11-30): no new API-feature entries since the ones above. The newest entries are Anthropic 2026-11-23, OpenAI 2026-11-24 (model news, in [LLM news](../../models/news/README.md)), Google 2026-11-19, xAI 2026-11-19, DeepSeek 2026-11-13 and Mistral 2026-10-30.
 
 ## 📚 Reference
 

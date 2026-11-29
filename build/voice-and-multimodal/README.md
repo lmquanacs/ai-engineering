@@ -1,6 +1,6 @@
 # Voice & multimodal
 
-_Last updated: 2026-11-23_
+_Last updated: 2026-11-30_
 
 > Building beyond text chat: realtime voice agents, speech-to-text and text-to-speech, vision and document understanding, and agents that drive a screen or browser.
 
@@ -25,13 +25,61 @@ _Last updated: 2026-11-23_
 
 | Date | What | Do |
 |---|---|---|
-| 2026-11-26 | ElevenAgents API (`/v1/convai`) starts enforcing server-side request timeouts; slow requests can return HTTP 504 | Retry 504s with backoff |
 | 2026-12-13 | Vertex AI support for `gemini-live-2.5-flash-native-audio` retires | Migrate to Gemini 3.8 Live ([model page](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/2-5-flash-live-api)) |
 | 2026-12-15 | ElevenLabs agents on `gpt-4.1`, `gpt-4.1-mini`, `gpt-4o` or `gpt-4o-mini` start sending 10% of requests to `gpt-6-luna` (all from 2027-01-09; shutdown 2027-01-14) | Pick and test a replacement LLM now |
+| 2027-02-26 | OpenAI shuts down `/v1/audio/translations` (deprecated, notice dated 2026-08-26) | Move speech translation to `/v1/realtime/translations` ([OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)) |
 
 ## 🗞️ Latest
 
 <!-- newest first: realtime/STT/TTS releases and prices, voice frameworks, vision and computer-use changes -->
+
+### Deepgram: US-only endpoint GA, 26 more Nova-3 language updates · 2026-11-23 → 11-24 🆕
+`api.us.deepgram.com` is now generally available. Like the EU, Australia and India endpoints, it keeps storage and inference in the region. With zero data retention on (`mip_opt_out=true`), all processing stays there, and if the region is down, requests fail rather than fall back to another region. On 11-24 Nova-3 added Odia, Santali, Southern Ndebele and Western Frisian, and improved monolingual models for 22 existing languages, for batch and streaming.
+**Why it matters:** US data-residency requirements can now be met by changing the base URL. Because the endpoint fails closed, you need your own retry and failover plan.
+Source: [Deepgram changelog](https://developers.deepgram.com/changelog) · Added: 2026-11-30
+
+### ElevenLabs: agents as code, 100,000-character Eleven v4 requests, stricter branch merges · 2026-11-23 🆕
+**New:**
+- The Python and JavaScript SDKs from v2.80.0 have an `Agent` builder. One definition holds an agent's settings, tools and workflow. `agents.push()` creates or updates the agent and every webhook and client tool it uses, and `validate()` checks an agent in CI without an API key.
+- Eleven v4 and v4 Turbo text-to-speech accept up to 100,000 characters per request, up from 10,000.
+- Realtime STT takes up to 50 keyterms (1,000 characters in total). Single-use `realtime_scribe` tokens can set `max_session_duration_seconds`.
+- Agent LLMs add `gpt-6.2-sol`, `gpt-6.2-astra`, `gemini-4-hydrogen` and `gemini-4-neon`. The GPT-6.2 models and Neon default to low reasoning effort.
+- Swift SDK v4.0.0 is the first stable release of the redesigned conversation client.
+
+**Behaviour changes:**
+- Merging or rebasing an agent branch with conflicts now returns `409 merge_conflicts_unresolved` unless `conflict_resolutions` settles every conflict, instead of picking a side.
+- Changing agent environments or environment variables needs the `agents_environment_variables_write` permission. Agents write access alone is no longer enough.
+
+**Why it matters:** voice agents can now live in your repo and deploy from CI. Before you upgrade, check any scripts that merge branches or edit environments through the API, and the API keys they use.
+Source: [ElevenLabs changelog, 2026-11-23](https://elevenlabs.io/docs/changelog) · [PyPI: elevenlabs 2.80.0](https://pypi.org/project/elevenlabs/2.80.0/) · Added: 2026-11-30
+
+### Pipecat 1.17.0: native SIP transport, Rime Prism speech-to-speech, new realtime traces · 2026-11-22 🆕
+**New:**
+- A native `SIPTransport` (`pipecat-ai[sip]`, built on baresip-python) registers a SIP account or dials through a trunk. It handles dial-in, dial-out, DTMF, hold and resume, and REFER-based and attended transfers, without a Daily room in the path. Its receive jitter buffer now defaults to a fixed 40–60 ms, about 60 ms less turn latency than the stack's 100–200 ms *(self-reported)*.
+- `RimeRealtimeLLMService` adds Rime Prism speech-to-speech. AWS Transcribe STT gets automatic language identification. Deepgram Flux gets `vad_force_turn_endpoint`, so your own turn strategy decides when a user's turn ends.
+
+**Breaking (⚠️ in the changelog):**
+- Realtime speech-to-speech services (Gemini Live, OpenAI Realtime, Azure, Nova Sonic, Grok, Inworld, Ultravox) emit new tracing spans. `llm_response` now covers a whole reply, `llm_tool_call` uses `gen_ai.*` attributes, and the `stt` and `llm_request` spans are gone.
+- In realtime mode, processors between the aggregators see `LLMMessagesAppendFrame` instead of `LLMContextFrame`.
+- Without aggregators, Gemini Live needs an opening `LLMContextFrame`.
+- `pipecat eval` requires a `SegmentedSTTService` for the bot's speech.
+- `HumeTTSService` is removed. The changelog says Hume shut down its TTS API.
+
+**Other changes:**
+- `AssemblyAISTTService` defaults to `assemblyai-stt-3-7-realtime-agent`.
+- `InceptionLLMService` is deprecated because Inception stops serving the Mercury API after 2026-12-28.
+
+**LiveKit Agents 1.9.0** reached PyPI on 2026-11-25. Its release notes weren't reviewed, so test it before you upgrade from 1.8.
+**Why it matters:** voice-agent dashboards built on the old realtime spans will break after you upgrade. Stay on 1.16 until your tracing queries are updated, and move off Hume and Inception now.
+```bash
+pip install "pipecat-ai[sip]==1.17.0"
+```
+Sources: [Pipecat CHANGELOG](https://raw.githubusercontent.com/pipecat-ai/pipecat/main/CHANGELOG.md) · [PyPI: pipecat-ai](https://pypi.org/project/pipecat-ai/) · [PyPI: livekit-agents](https://pypi.org/project/livekit-agents/) · Added: 2026-11-30
+
+### Gemini 3.5 Transcribe: voice editing of dictated text (missed earlier) · 2026-11-17 🆕
+`gemini-3.5-transcribe` and `gemini-3.5-transcribe-live` can now edit, rewrite and format dictated speech by voice, or edit existing text passed as `source_text`.
+**Why it matters:** a dictation feature that says "make that a bulleted list" no longer needs a separate LLM call after transcription.
+Source: [Gemini API changelog](https://ai.google.dev/gemini-api/docs/changelog) · [Audio transcription: voice editing](https://ai.google.dev/gemini-api/docs/transcribe#voice-editing) · Added: 2026-11-30
 
 ### Deepgram: pay per request through AWS Marketplace with x402 · 2026-11-20 🆕
 Agents can now buy Deepgram Nova-3 speech-to-text, Flux TTS and Aura-2 text-to-speech per request through AWS Marketplace, paying over x402 with no Deepgram API key; charges land on the AWS account. In the same week Nova-3 gained 36 new monolingual languages (2026-11-16) and improved models for German and Hindi (2026-11-17), and improved models for 15 more languages on 2026-11-12.
@@ -44,7 +92,7 @@ The open-source browser-agent library reached 1.0 on 2026-11-10 and has shipped 
 ```bash
 pip install 'browser-use==1.0.7'
 ```
-Source: [PyPI: browser-use](https://pypi.org/project/browser-use/) · 1.0.0 released 2026-11-10 · Added: 2026-11-23
+Source: [PyPI: browser-use](https://pypi.org/project/browser-use/) · 1.0.0 released 2026-11-10; 1.0.9 is the latest on PyPI (2026-11-26, notes not reviewed; checked 2026-11-30) · Added: 2026-11-23
 
 ### ElevenLabs: cheaper Scribe pricing, agent timeouts and LLM fallbacks · 2026-11-16/17 🆕
 Speech to Text now costs $0.20 per hour of audio for batch and $0.22 per hour for realtime, for every Scribe model on self-serve and Business plans (Enterprise unchanged). That includes Scribe v3 (`scribe_v3`) and Scribe v3 Live (`scribe_v3_live`), released 2026-11-09. Also: the ElevenAgents API enforces request timeouts from 2026-11-26, the GPT-4.1/4o agent LLMs move to `gpt-6-luna` on a schedule, and stream-input WebSockets now close with 1008 `model_not_found` for an unknown `model_id` (previously 1011).
@@ -59,7 +107,7 @@ uv add "livekit-agents[openai]~=1.8"
 ```
 Sources: [PyPI: pipecat-ai](https://pypi.org/project/pipecat-ai/) · [Pipecat releases](https://github.com/pipecat-ai/pipecat/releases) · [PyPI: livekit-agents](https://pypi.org/project/livekit-agents/) · [LiveKit docs: GPT-Live](https://docs.livekit.io/agents/models/realtime/gpt-live) · Added: 2026-11-23
 
-**Elsewhere this week:** Amazon Textract Insights for schema-driven document extraction is on the [AWS](../../platforms/aws/README.md) page. The Anthropic computer-use tool migration to `computer_toolset_20260801` is on the [LLM APIs](../llm-apis/README.md) page.
+**Elsewhere, week of 2026-11-23:** Amazon Textract Insights for schema-driven document extraction is on the [AWS](../../platforms/aws/README.md) page. The Anthropic computer-use tool migration to `computer_toolset_20260801` is on the [LLM APIs](../llm-apis/README.md) page.
 
 ## 📚 Reference
 

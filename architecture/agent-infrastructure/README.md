@@ -1,6 +1,6 @@
 # Agent infrastructure & runtimes
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-11-30_
 
 > Where agents actually run: sandboxes for untrusted code, durable execution for long runs, hosting, and identity and permissions. This is the layer between "I wrote an agent" and "it runs safely in production".
 
@@ -57,6 +57,11 @@ Source: [Upstash: sandbox providers for AI agents](https://upstash.com/blog/best
 
 ## 📰 Recent releases
 
+### Vercel eve 1.6.0: MCP event tools change, unisolated `HostSandbox`, one eve version per deployment · 2026-11-28 🆕
+Sessions can now subscribe durably to channel events, such as GitHub webhooks scoped to one repo, issue or PR, through fixed `eve__search` and `eve__subscribe` tools. Subscriptions end when the session ends. A new `HostSandbox` runs the agent directly against a host directory and shell, with **no container or VM isolation**. Long `bash` commands now become durable background tasks, and evals can start from a fixed prior conversation, including tool calls. **Breaking in a minor release:** for MCP `experimental.events` connections, `eve__subscription_get`, the per-connection `events_get_subscription`/`events_unsubscribe` tools and the generated `events_subscribe_<hash>` tools are removed. A `tools.allow` list that doesn't name `events_subscribe_*` now offers no events. Vercel builds also fail if agents in one deployment use different eve versions, because a run replayed by another version failed with `CORRUPTED_EVENT_LOG`.
+**Why it matters:** pin `eve` in the root `package.json` only, and update prompts or allow lists that name the removed event tools. Treat `HostSandbox` as a convenience for local development: anything the agent runs there runs as you on your machine.
+Source: [eve 1.6.0 changelog](https://raw.githubusercontent.com/vercel/eve/refs/tags/eve%401.6.0/packages/eve/CHANGELOG.md) · `eve` 1.6.0 on npm (2026-11-28) · Added: 2026-11-30
+
 ### E2B SDK 2.65–2.66: `sandbox.git` deprecated, resizable sandbox memory · 2026-11-26 (missed earlier) 🆕
 In the JS and Python SDKs, 2.65.0 deprecates every `sandbox.git` method in favour of running `git` through `sandbox.commands.run()`, and adds `Template.getInfo` and `listBuilds`. 2.66.0 makes memory resizable. Build a template with `maxMemoryMB`, set `memoryMB` per sandbox, and change memory or CPU when you resume a paused sandbox with `Sandbox.connect` (`onResume: {action, memoryMB, cpuCount}`).
 **Why it matters:** move any agent tooling built on `sandbox.git` to shell commands before the methods are removed. A sandbox can now start small and get more memory when it resumes for a heavy step, such as a build or test run, without a new template.
@@ -97,7 +102,7 @@ Each EKS pod or ECS task (or your own VMs on EC2) can run in its own lightweight
 **Why it matters:** microVM isolation for agent-generated code inside your own VPC and IAM, at EC2 prices. Unlike hosted sandboxes you run warm pools, cleanup and quotas yourself, and the sandbox keeps whatever IAM role the pod has, so scope it tightly.
 Sources: [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/nitro-sandboxes-eks-ecs-ec2/) · [EKS User Guide: sandboxing](https://docs.aws.amazon.com/eks/latest/userguide/sandboxing.html) · Added: 2026-11-23
 
-### Daytona Python SDK 2.x is now the default `pip install daytona` · 2026-11-13 → 11-20 🆕
+### Daytona Python SDK 2.x is now the default `pip install daytona` · 2026-11-13 → 11-20
 `daytona` 2.0.0 (Nov 13) and 2.1.0 (Nov 20) put every call behind a version namespace (`Daytona().v2` / `.v0`), and importing resource types such as `Sandbox` or `Image` from the package root now raises `ImportError`. The old API needs the `daytona[v0-sdk]` extra; the legacy `daytona-sdk` package stays on 0.x, and npm `@daytonaio/sdk` is still 0.x.
 **Why it matters:** Unpinned installs break existing integrations; pin `daytona<1` until you migrate.
 Source: [daytona on PyPI](https://pypi.org/project/daytona/) · Added: 2026-11-22

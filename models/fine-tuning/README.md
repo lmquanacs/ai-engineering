@@ -1,6 +1,6 @@
 # Fine-tuning & post-training
 
-_Last updated: 2026-11-27_
+_Last updated: 2026-11-30_
 
 > Adapting open-weight models: LoRA/QLoRA, preference tuning, RL with verifiable rewards, distillation and the data behind them. Lower priority unless you train models, but this is where open models get specialised.
 
@@ -29,6 +29,11 @@ Sources: [Fine-tuning guide (Jose Nobile)](https://josenobile.pages.dev/guides/f
 Sources: [Hugging Face: TRL v1.0](https://huggingface.co/blog/trl-v1) · [Unsloth on PyPI](https://pypi.org/project/unsloth/2026.8.1/) · [Open RLHF toolchain 2026](https://presenc.ai/research/open-rlhf-finetuning-toolchain-2026) · Added: 2026-11-18
 
 ## 🗞️ Releases
+
+### OpenAI moves its self-serve fine-tuning cutoff up to 2026-12-15 · deadline 🆕
+OpenAI's deprecations page now says no organization can create new self-serve fine-tuning jobs from **2026-12-15**. The earlier cutoff was 2027-01-06. Inference on existing fine-tuned models continues until OpenAI retires each base model. Fine-tuning is already closed to new users, and organizations with no fine-tuned-model inference in the past 60 days lost job creation on 2026-07-02. The page does not say when the date was moved.
+**Why it matters:** you have about two weeks for any last OpenAI training runs. Fine-tunes on `gpt-5*` and `o3` bases also stop with their base models on 2026-12-11 ([LLM news](../news/README.md)). For new work, plan on LoRA or RL over open weights with the tools above, or a hosted trainer such as Together Post-Training or Tinker.
+Source: [OpenAI deprecations: self-serve fine-tuning update](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning) · [OpenAI pricing](https://developers.openai.com/api/docs/pricing) · read 2026-11-30 · Added: 2026-11-30
 
 ### Training multi-agent teams with GRPO on two GPUs · Hugging Face "Swarms, Flocks, Gangs" · 2026-11-26 🆕
 The first post in a Hugging Face series trains four agents that share one model with a team reward, using the TRL example `examples/async_grpo_s3_aggregation` on Hugging Face Jobs. The run takes about five hours on two H200s, roughly $50. Training success rose from 6.6% to 82.3% over 75 steps, the team solved 26 of 32 held-out problems, and it used 37.4% fewer tokens per attempt *(self-reported)*. The post's script falls back to a TRL pull request if the example isn't on `main` yet.

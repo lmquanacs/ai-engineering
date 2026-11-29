@@ -1,6 +1,6 @@
 # MCP servers for software development
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-30_
 
 > Model Context Protocol servers worth connecting to coding agents, plus the protocol changes that affect anyone running or building them.
 
@@ -20,7 +20,7 @@ The largest revision since launch. It is now the current spec and supersedes 202
 
 **Spring AI 2.1 (2026-11-20)** speaks 2026-07-28 on both sides: set `spring.ai.mcp.server.protocol=MODERN` and existing `@McpTool`/`@McpResource`/`@McpPrompt` beans are served statelessly on WebMVC, WebFlux or STDIO, and clients can mix legacy and modern Streamable HTTP connections. ([Spring AI 2.1.0 GA](https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now) · details in [JVM libraries](../libraries/jvm.md))
 
-**MCP Ruby SDK 1.11.0 (2026-11-19):** the Streamable HTTP transport can resume SSE streams from `Last-Event-ID` when given an `event_store:` (SEP-1699), and several OAuth issuer-validation bugs are fixed. Upgrade for the auth fixes. ([Ruby SDK changelog](https://raw.githubusercontent.com/modelcontextprotocol/ruby-sdk/main/CHANGELOG.md))
+**MCP Ruby SDK 1.12.0 (2026-11-28):** the Tier 1 Ruby SDK adds a `tools_list_handler` block, so the tool list can depend on who is calling. With `stream_request_notifications: true`, the Streamable HTTP transport sends a 2026-07-28 request's notifications as they happen. One change can break existing code: registering a resource or resource template without a member the spec requires now raises `ArgumentError`. Fixes include cancelling in-flight requests when their session ends, keeping busy sessions from idle expiry, and returning Invalid params for non-object arguments. Run your resource registrations in a test before upgrading. 1.11.0 (2026-11-19) added SSE resumption from `Last-Event-ID` with an `event_store:` (SEP-1699) and fixed several OAuth issuer-validation bugs. ([Ruby SDK changelog](https://raw.githubusercontent.com/modelcontextprotocol/ruby-sdk/main/CHANGELOG.md) · [RubyGems](https://rubygems.org/gems/mcp))
 
 **Next spec:** from 2026-11-11 the MCP project moves to a predictable cycle of a spec release about every six months (roughly late March and September), with a Release Manager role and fixed deadlines for proposals and SDK betas. ([MCP blog](https://blog.modelcontextprotocol.io/posts/mcp-release-cycle/))
 
@@ -46,28 +46,31 @@ Source: [github/github-mcp-server](https://github.com/github/github-mcp-server) 
 ### Context7 · Upstash
 Pulls current, version-specific library documentation into the prompt, so agents stop writing code against APIs that no longer exist. Only 2 tools.
 Remote: `https://mcp.context7.com/mcp` · Local: `npx -y @upstash/context7-mcp`
-Source: [upstash/context7](https://github.com/upstash/context7) · ~62K ⭐ · Added: 2026-11-18
+Source: [upstash/context7](https://github.com/upstash/context7) · ~62K ⭐ (Nov 2026) · `@upstash/context7-mcp` 4.9.1, ~1.19M npm downloads/week (2026-11-22 → 11-28) · Added: 2026-11-18
 
 ### Playwright MCP · Microsoft
 Browser automation from the accessibility tree: navigate, click, fill, screenshot. Agents use it to verify the UIs they build.
 ```bash
 npx @playwright/mcp@latest
 ```
-Source: [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) · ~37K ⭐ · Added: 2026-11-18
+Source: [microsoft/playwright-mcp](https://github.com/microsoft/playwright-mcp) · ~37K ⭐ (Nov 2026) · `@playwright/mcp` 0.0.86, ~9.1M npm downloads/week (2026-11-22 → 11-28) · Added: 2026-11-18
 
 ### Chrome DevTools MCP · Google
-Console, network, performance traces and DOM inspection in a live Chrome. It ranked #1 in one September 2026 composite popularity leaderboard.
-Source: [itechguides summary of rankings](https://www.itechguides.com/?p=868184) · Added: 2026-11-18
+Console, network, performance traces and DOM inspection in a live Chrome. It ranked #1 in one September 2026 composite popularity leaderboard. Needs Node.js LTS and current stable Chrome.
+```json
+{ "mcpServers": { "chrome-devtools": { "command": "npx", "args": ["-y", "chrome-devtools-mcp@latest"] } } }
+```
+Source: [ChromeDevTools/chrome-devtools-mcp](https://github.com/ChromeDevTools/chrome-devtools-mcp) (Google LLC, Apache-2.0) · [npm](https://www.npmjs.com/package/chrome-devtools-mcp) 1.14.0, ~2.9M downloads/week (2026-11-22 → 11-28) · [itechguides summary of rankings](https://www.itechguides.com/?p=868184) · Added: 2026-11-18 · Updated: 2026-11-30
 
 ### Database (read-only)
-- **Postgres MCP Pro**: community standard for Postgres, with schema exploration, query plans and index advice. `pipx install postgres-mcp`
+- **Postgres MCP Pro**: community standard for Postgres, with schema exploration, query plans and index advice. `pipx install postgres-mcp` (~136K PyPI downloads/week per pypistats, 2026-11-30)
 - **Supabase MCP** (official, remote): `https://mcp.supabase.com/mcp`
 
 Always connect with a **read-only role** unless the task requires writes.
 Source: [mcp.so best MCP servers](https://mcp.so/blog/best-mcp-servers) · Added: 2026-11-18
 
 ### Filesystem + Git (reference servers)
-Maintained by the MCP team in [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers). Several early reference servers (GitHub, Postgres, Puppeteer, Slack…) were archived in favour of vendor-official ones.
+Maintained by the MCP team in [modelcontextprotocol/servers](https://github.com/modelcontextprotocol/servers). Weekly downloads as of 2026-11-30: `@modelcontextprotocol/server-filesystem` ~1.16M on npm, `mcp-server-git` ~120K on PyPI (pypistats). Several early reference servers (GitHub, Postgres, Puppeteer, Slack…) were archived in favour of vendor-official ones.
 
 ---
 
@@ -99,7 +102,7 @@ Maintained by the MCP team in [modelcontextprotocol/servers](https://github.com/
 - **Crypto APIs MCP servers** (`@cryptoapis-io/mcp-*` < 0.4.0; `mcp-blockchain-events`, `-fees`, `mcp-broadcast`, `mcp-prepare-transactions` < 0.5.0; `mcp-aml` < 0.2.0): with Streamable HTTP and `--api-key` they bind 0.0.0.0 without auth, letting anyone spend the operator's credits or delete wallet xPubs (CVE-2026-138026, CVSS 4.0 6.9).
 - **WhoDB** 0.88.0 to < 0.132.0: the MCP `whodb_query` guard misses `INTO`, `OUTFILE` and `DUMPFILE`, so file-writing statements run without approval, even in read-only mode (CVE-2026-138032, CVSS 4.0 6.0).
 
-**Do this:** upgrade to bigcommerce-api-mcp ≥ 1.0.1, bagel-mcp ≥ 2.5.5, mcp-video-analyzer ≥ 0.10.1, the fixed Crypto APIs packages, WhoDB ≥ 0.132.0. Two more database servers whose "read-only" mode didn't hold: use a read-only database role instead. **Still unfixed (checked 2026-11-28):** the DBHub 0-day (ZDI-26-1067; no DBHub release since 2.1.0 on 2026-11-21) and the disputed LiteLLM stdio issue (ZDI-26-1031); the mitigations below still apply.
+**Do this:** upgrade to bigcommerce-api-mcp ≥ 1.0.1, bagel-mcp ≥ 2.5.5, mcp-video-analyzer ≥ 0.10.1, the fixed Crypto APIs packages, WhoDB ≥ 0.132.0. Two more database servers whose "read-only" mode didn't hold: use a read-only database role instead. **Still unfixed (checked 2026-11-28; DBHub rechecked 2026-11-30):** the DBHub 0-day (ZDI-26-1067; `@bytebase/dbhub` is still at 2.1.0 from 2026-11-21) and the disputed LiteLLM stdio issue (ZDI-26-1031); the mitigations below still apply.
 Source: [NVD CVE-2026-138034](https://nvd.nist.gov/vuln/detail/CVE-2026-138034) · [NVD CVE-2026-138027](https://nvd.nist.gov/vuln/detail/CVE-2026-138027) · [NVD CVE-2026-138033](https://nvd.nist.gov/vuln/detail/CVE-2026-138033) · [NVD CVE-2026-138026](https://nvd.nist.gov/vuln/detail/CVE-2026-138026) · [NVD CVE-2026-138032](https://nvd.nist.gov/vuln/detail/CVE-2026-138032) · Added: 2026-11-28
 
 ### WordPress MCP plugins: token-to-admin bypass and file upload; markdownify-mcp SSRF · published 2026-11-26 🆕
@@ -143,7 +146,7 @@ Source: [NVD CVE-2026-134465](https://nvd.nist.gov/vuln/detail/CVE-2026-134465) 
 **Do this:** Upgrade the ones you run. If you use FastMCP's OAuth proxy, move to ≥ 4.2.4.
 Source: [CVE-2026-134803](https://www.cve.org/CVERecord?id=CVE-2026-134803) · [CVE-2026-134817](https://www.cve.org/CVERecord?id=CVE-2026-134817) · [FastMCP changelog](https://raw.githubusercontent.com/PrefectHQ/fastmcp/main/docs/changelog.mdx) · Added: 2026-11-23
 
-### More MCP server CVEs: mcp-ssh-manager, SurrealDB, ArcadeDB, codebase-memory-mcp · 2026-11-18 → 11-21 🆕
+### More MCP server CVEs: mcp-ssh-manager, SurrealDB, ArcadeDB, codebase-memory-mcp · 2026-11-18 → 11-21
 Command injection in **mcp-ssh-manager** backup and DB tools, including ones allowed in read-only mode (upgrade to ≥ 3.8.5); SQL injection through **SurrealDB**'s MCP identifier check (≥ 4.0.0); writes through **ArcadeDB**'s read-only MCP query tool (≥ 26.11.1); memory-safety and argument-injection bugs in **codebase-memory-mcp** (≥ 0.9.0); unauthenticated **k8s-mcp-server** SSE on 0.0.0.0 (≥ 1.1.0) and **jupyter-mcp-server** HTTP mode (≥ 1.0.3). Details in [AI security](../../architecture/security/README.md#-recent-items).
 **Do this:** Upgrade any of these you run, and don't treat a server's "read-only" mode as a security boundary.
 Source: [CVE-2026-129995](https://www.cve.org/CVERecord?id=CVE-2026-129995) · [CVE-2026-134293](https://www.cve.org/CVERecord?id=CVE-2026-134293) · Added: 2026-11-22

@@ -1,6 +1,6 @@
 # AI system architecture (hub)
 
-_Last updated: 2026-11-23 · Cadence: weekly (Mondays), plus anything exceptional_
+_Last updated: 2026-11-30 · Cadence: weekly (Mondays), plus anything exceptional_
 
 > The end-to-end view: how models, gateways, orchestration, context, tools, sandboxes, guardrails, evals and observability fit together in a production AI system. This page **pulls together** material spread across other categories and links to them for detail. It adds reference architectures, a reliability checklist and decision records.
 
@@ -175,6 +175,14 @@ Eval-as-a-gate, policy-as-code at runtime and an immutable evidence store are th
 | Build vs buy a coding-agent platform | Buy (Claude Code, Codex, Cursor, Devin, Kiro) | Unique internal tooling and verification needs, as Ramp, Spotify and Stripe had |
 
 ## 🗞️ Notable architecture write-ups
+
+### Cognition and iFood: two ways to run a sandbox per coding-agent session 🆕
+Two write-ups from the past fortnight show two versions of [reference architecture C](#c--background-coding-agent-platform-the-ramp-inspect--spotify-honk-pattern):
+- **Cognition (Devin for macOS)** runs a fresh macOS VM per session on EC2 Mac Dedicated Hosts, two VMs per host because of Apple's licence limit. Session lifetime is kept separate from host lifetime, because a host can't be released for 24 hours. About 90% of sessions give up their VM when idle and resume from a snapshot in seconds. Each VM has its own user-space network gateway that checks source addresses and enforces the session's egress rules. The agent works through the accessibility tree and checks results with screenshots *(self-reported)*.
+- **iFood** runs a REST-driven remote-agent platform across about 15,000 repositories. Deterministic steps (clone, import skills, create the branch, then open the merge request) wrap one agentic step in an isolated Ubuntu sandbox, and the result is forced into a Structured Outputs contract so success and failure are both machine-readable. It reports more than 25,000 runs at about US$0.04 each *(self-reported)*.
+
+**Why it matters:** if the agent needs scarce or slow-to-provision machines (Mac hosts, GPUs), pool and reuse the hosts and snapshot the sessions. If you run agents at fleet scale, keep repository setup and PR creation deterministic and put the model only in the middle. iFood's post doesn't describe a test gate, so add one yourself.
+Sources: [AWS Architecture Blog: Cognition on EC2 Mac (2026-11-19)](https://aws.amazon.com/blogs/architecture/ai-coding-agents-on-amazon-ec2-mac-how-cognition-scales-devin-for-macos/) · [OpenAI: iFood customer story (2026-11-24)](https://openai.com/business/customer-stories/ifood) · Added: 2026-11-30 · → [Agent infrastructure](agent-infrastructure/README.md)
 
 ### OpenAI: inside the Codex sandbox · native OS sandboxing instead of containers 🆕
 Michael Bolin explains how Codex constrains the commands it runs on a developer's own machine. Every command goes through one `spawn_command_under_sandbox()` call that takes a permission profile and an optional network proxy, and the restrictions carry over to child processes. Enforcement uses Seatbelt on macOS, bubblewrap plus seccomp-bpf on Linux, and is moving to Microsoft's MXC library on Windows. Network access is off by default, or allowed through a proxy with domain allow and deny rules, and a hostname is resolved only after the request is allowed.

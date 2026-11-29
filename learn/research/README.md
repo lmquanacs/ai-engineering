@@ -1,8 +1,13 @@
 # Research to watch
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-30_
 
 > Papers and experiments likely to reach day-to-day engineering within about a year. Each entry gives a "so what" for builders.
+
+### Self-learning injection defences can be poisoned into refusing real work · arXiv 2611.33385 · Nov 2026 🆕
+Self-Evolving Defense (SED) learns reusable security policies from the attacks it sees. On AgentDojo, one prompt-injection episode taught it an over-broad policy. All 10 poisoned Nemotron runs then refused at least one legitimate task, while the original injection was still blocked and unrelated tasks were unaffected. The attack transferred to gpt-oss-120b, but only when the first injection succeeds. Without any attacker, false-positive harm judgments also poisoned the defence. Contrastive policy synthesis and an automatic broadness check cut over-refusal but did not remove it *(as reported)*.
+**So what:** If your agent turns incidents into guardrail rules or memory notes, run each new rule against legitimate tasks before it goes live, or an attacker can turn the learner into a denial of service. → [AI security](../../architecture/security/README.md)
+Source: [arXiv 2611.33385](https://arxiv.org/abs/2611.33385) · Added: 2026-11-30
 
 ### How much do coding agents over-edit? About 11% of patch code is unneeded · arXiv 2611.34875 · Nov 2026 🆕
 The authors replayed 7,660 resolved GitHub Copilot CLI trajectories from 18 models, reverted each block of the final patch and re-ran the tests to see whether it was needed. Most extra lines on SWE-bench Verified were tests and docs, and agents' code was on average at least as necessary as developers' (0.887 vs 0.864). Still, 11% of an agent patch's code units were unneeded, and 89% of those changed behaviour. Pruning with only the tests the agent can see removed most of it (67% recall, 46% precision) and 89% of pruned patches still passed; asking the agent to audit its own diff was more precise but caught less (36% recall, 66% precision).
@@ -69,25 +74,20 @@ A benchmark where the agent sees only rendered pixels and uses pointer and keybo
 **So what:** "Clone this product from screenshots" workflows still miss most stateful behaviour. If you try them, give the agent a written spec of the workflows instead of relying on exploration alone. → [Evals](../../architecture/evals-and-observability/README.md)
 Source: [arXiv 2611.26311](https://arxiv.org/abs/2611.26311) · Added: 2026-11-23
 
-### Letting models rewrite skills without feedback makes them worse · arXiv 2611.25534 · Nov 2026 🆕
+### Letting models rewrite skills without feedback makes them worse · arXiv 2611.25534 · Nov 2026
 Models repeatedly rewrote expert skill files with no task or feedback; agents using the rewritten skills did worse on every benchmark, about 15 points lower on SkillsBench after 30 rounds. Rewrites drift toward what the model would write anyway and drop the expert-only knowledge first *(as reported)*.
 **So what:** Don't let agents "self-improve" SKILL.md files without evals, and protect the non-obvious content. → [Agent skills](../../build/agent-skills/README.md)
 Source: [arXiv 2611.25534](https://arxiv.org/abs/2611.25534) · Added: 2026-11-22
 
-### Static-analysis findings injected during generation · arXiv 2611.26312 · Nov 2026 🆕
+### Static-analysis findings injected during generation · arXiv 2611.26312 · Nov 2026
 When an analyzer flags generated code, generation rolls back and the finding is inserted into the prompt. On RiskyPy with DeepSeek-V4.1-flash, secure-and-correct programs rose from 52.5% to 64.4%, near the best iterative loop (66.2%) for under a fifth of the tokens *(as reported)*.
 **So what:** A cheap linter or SAST rule in the code-generation loop pays off, especially for rules with a local fix.
 Source: [arXiv 2611.26312](https://arxiv.org/abs/2611.26312) · Added: 2026-11-22
 
-### Judge agent actions by their syscalls · Tether · arXiv 2611.25599 · Nov 2026 🆕
+### Judge agent actions by their syscalls · Tether · arXiv 2611.25599 · Nov 2026
 Each proposed shell or program action first runs in an ephemeral sandbox; Tether infers its effects from system calls and allows it only if stateful policies (information flow, access control, network, written in a Lean 4 DSL) permit it. That catches effects command-string allow-lists miss, such as a network call inside a Python script.
 **So what:** A direction for agent sandboxes and permission systems: check what an action did, not what it looked like. → [AI security](../../architecture/security/README.md)
 Source: [arXiv 2611.25599](https://arxiv.org/abs/2611.25599) · Added: 2026-11-22
-
-### The browser's built-in LLM as a post-compromise tool · arXiv 2611.25086 · Nov 2026 🆕
-Gemini Nano in Chrome could be driven from the host with interpreters that ship with the OS; the user-activation check before model download was easy to satisfy. In a simulated operation the model read a password from a webcam image, triaged files and staged a key for exfiltration *(as reported)*.
-**So what:** Security teams should inventory and, on managed machines, monitor or disable on-device models.
-Source: [arXiv 2611.25086](https://arxiv.org/abs/2611.25086) · Added: 2026-11-22
 
 ### Agent runtimes hold a VM while they wait · "Held While Waiting" · arXiv 2611.26480 · Nov 2026
 On Bedrock AgentCore, agents waited a median 2.7 s per model reply and computed for an estimated 5–40 ms, but every conversation reserves its own VM, which stayed held about 15 minutes after a 33-second conversation unless closed. Simulating 64 conversations sharing one environment needed 59× fewer environments *(as reported)*.
@@ -129,31 +129,14 @@ Proposes labelling each tool action on a five-level "can it be undone?" scale, w
 **So what:** "Read vs write" is too coarse for approval gates. Gating on irreversibility is a cheap upgrade to human-in-the-loop policies. → [AI security](../../architecture/security/README.md)
 Source: [arXiv](https://arxiv.org/abs/2611.22075) · Added: 2026-11-19
 
-### Faster sandbox cold starts with learned snapshot sets · Readie · arXiv 2611.22171 · Nov 2026
-Instead of one large pre-warmed image, Readie learns a set of small snapshots that together cover most agent-generated scripts. On 15K scripts it cut startup latency 3–22× and end-to-end runtime 1.3–3.3× at the same storage budget (as reported).
-**So what:** Expect sandbox providers to adopt workload-aware snapshot pools. If you run your own sandboxes, profile which packages your agents actually import. → [Agent infrastructure](../../architecture/agent-infrastructure/README.md)
-Source: [arXiv](https://arxiv.org/abs/2611.22171) · Added: 2026-11-19
+## 📚 Reference
 
-### Harness tricks under controlled conditions · Surge AI, FireFlash (UCLA), HarnessTax (UC Berkeley) · Nov 2026
-Ablation studies of popular coding-agent workflow plugins and low-level harness techniques. Main findings: reasoning effort, end-of-turn goal checks, spec-first TDD and cache-friendly plumbing help. Multi-agent committees and heavyweight harnesses mostly add cost. Harness-consistent RL on a cheap open model beat a proprietary system at about 1/30th of the cost per run (as reported).
-**So what:** Slim your harness before you scale it out. → [Agentic workflows](../../architecture/agentic-workflows/README.md#-latest-evidence-what-actually-moves-the-needle)
-Source: [yage.ai summary](https://yage.ai/share/agent-harness-tricks-benchmark-en-20261109.html) · Added: 2026-11-18
+Older or narrower entries, moved here to keep the page short.
 
-### Weight-space programming · MIT CSAIL · Nov 2026
-A frontier model edited a 0.8B model's weights directly, with no gradient training, and raised MATH-500 from 7.9% to 48.1% while changing 0.016% of the weights (as reported).
-**So what:** If this reproduces, small task-specific models could be "patched" by a larger model instead of fine-tuned.
-Source: [Blog post](https://rikiyat.github.io/blog/weight-space-programming/) · Added: 2026-11-18
-
-### Value-targeted fine-tuning with open evals · Nous Research Arete-27B · Nov 2026
-A Qwen3.8-27B fine-tune that cut the measured propaganda rate from 22% to 0.9% with essentially unchanged general scores. Apache 2.0, and the eval and training data are released.
-**So what:** It is a reproducible recipe for auditing and fixing behaviour on sensitive topics in open-weight models you self-host.
-Source: [Hugging Face](https://huggingface.co/NousResearch/Arete-27B) · Added: 2026-11-18
-
-### Structural instruction/data separation · IBM LLMON · Nov 2026
-Post-training models on an object notation that separates executable instructions from passive data. → [AI security](../../architecture/security/README.md#reference)
-Added: 2026-11-18
-
-### Prompt-injection threat taxonomy · arXiv 2602.10453 · Feb 2026
-A survey of prompt-injection attacks (by payload generation) and defences (by intervention stage) in LLM agents.
-**So what:** A good map for threat-modelling your agent.
-Source: [arXiv](https://arxiv.org/abs/2602.10453) · Added: 2026-11-18
+- **Faster sandbox cold starts with learned snapshot sets · Readie · arXiv 2611.22171:** a learned set of small snapshots, instead of one large pre-warmed image, cut startup latency 3–22× and end-to-end runtime 1.3–3.3× on 15K agent scripts at the same storage budget *(as reported)*. → [Agent infrastructure](../../architecture/agent-infrastructure/README.md) · [arXiv](https://arxiv.org/abs/2611.22171) · Added: 2026-11-19
+- **The browser's built-in LLM as a post-compromise tool · arXiv 2611.25086:** Gemini Nano in Chrome could be driven from the host with OS-bundled interpreters. Inventory, and on managed machines monitor or disable, on-device models. [arXiv](https://arxiv.org/abs/2611.25086) · Added: 2026-11-22
+- **Harness tricks under controlled conditions · Surge AI, FireFlash (UCLA), HarnessTax (UC Berkeley):** reasoning effort, end-of-turn goal checks, spec-first TDD and cache-friendly plumbing help, while multi-agent committees and heavyweight harnesses mostly add cost *(as reported)*. → [Agentic workflows](../../architecture/agentic-workflows/README.md#-latest-evidence-what-actually-moves-the-needle) · [yage.ai summary](https://yage.ai/share/agent-harness-tricks-benchmark-en-20261109.html) · Added: 2026-11-18
+- **Weight-space programming · MIT CSAIL:** a frontier model edited a 0.8B model's weights directly, with no gradient training, and raised MATH-500 from 7.9% to 48.1% while changing 0.016% of the weights *(as reported)*. A follow-up, [arXiv 2611.34612](https://arxiv.org/abs/2611.34612) (2026-11-24), argues that core structured edits need no LLM optimizer at all. Its deterministic forward-only pipeline routed edits correctly 83.3% of the time against 33.3% for a 27B LLM using the same tools *(as reported)*. [Blog post](https://rikiyat.github.io/blog/weight-space-programming/) · Added: 2026-11-18
+- **Value-targeted fine-tuning with open evals · Nous Research Arete-27B:** a Qwen3.8-27B fine-tune that cut the measured propaganda rate from 22% to 0.9% with essentially unchanged general scores. Apache 2.0, and the eval and training data are released. [Hugging Face](https://huggingface.co/NousResearch/Arete-27B) · Added: 2026-11-18
+- **Structural instruction/data separation · IBM LLMON:** post-training models on an object notation that separates executable instructions from passive data. → [AI security](../../architecture/security/README.md#reference) · Added: 2026-11-18
+- **Prompt-injection threat taxonomy · arXiv 2602.10453 (Feb 2026):** a survey of attacks (by payload generation) and defences (by intervention stage), useful for threat-modelling an agent. [arXiv](https://arxiv.org/abs/2602.10453) · Added: 2026-11-18

@@ -1,6 +1,6 @@
 # Vercel & Cloudflare
 
-_Last updated: 2026-11-24_
+_Last updated: 2026-11-30_
 
 > The two edge platforms most AI apps ship on: Vercel (AI Gateway, Sandbox, Workflows) and Cloudflare (Workers AI, AI Gateway, Agents SDK, Sandbox SDK, Durable Objects, hosted MCP servers). For platform engineers choosing where to run model calls, agents and sandboxes. AI SDK releases live in [Libraries · TypeScript](../../build/libraries/typescript.md), and cross-vendor sandbox comparisons in [Agent infrastructure](../../architecture/agent-infrastructure/README.md).
 
@@ -11,7 +11,8 @@ _Last updated: 2026-11-24_
 | now (since 2026-11-20) | **Workers AI deprecated models are switched off** and return HTTP 410 (error code 5028) | Search your code for old `@cf/` model IDs and move to the replacements in the changelog post (for example `@cf/google/embeddinggemma-300m` → `@cf/google/embeddinggemma-2`). Changing embedding models means re-embedding your index. ([Cloudflare changelog](https://developers.cloudflare.com/changelog/product-group/ai)) |
 | now | **Sandbox SDK 0.x images before 0.12.14 trust compromised eMudhra intermediate CAs** | On 0.x, install `@cloudflare/sandbox@0.12.14` and use the matching `cloudflare/sandbox:0.12.14` base image. On 1.x, re-pull base images, prune the build cache, redeploy and recreate snapshots. ([Cloudflare changelog, 2026-10-22](https://developers.cloudflare.com/changelog/product-group/ai/2)) |
 | now (since 2026-11-03) | **New Cloudflare AI Gateways require authentication**, and it can't be turned off once on | Make sure HTTP clients send a Cloudflare API token before you enable it on existing gateways; Workers bindings are already authenticated. ([AI Gateway changelog](https://developers.cloudflare.com/ai-gateway/changelog/)) |
-| **2026-12-01** | **Cloudflare AI Search billing starts** (postponed from 2026-11-01; default sync interval is now 24 h) | Check usage on any AI Search instances before the first billed month. ([Cloudflare changelog](https://developers.cloudflare.com/changelog/product-group/ai)) |
+| now | **Vercel Workflow SDK 5.8** (`workflow@5.8.0`) speculatively re-runs retryable steps | Before upgrading, make side-effecting steps idempotent (use `getStepMetadata().stepId` as the key) or set `maxRetries = 0`. Details: [Agent infrastructure](../../architecture/agent-infrastructure/README.md). |
+| **2026-12-01** | **Cloudflare AI Search billing starts** (postponed from 2026-11-01; default sync interval is now 24 h) | Check usage on any AI Search instances before the first billed month, including the `search-for-agents-<ZONE_ID>` instances that Search for Agents creates. ([AI Search pricing](https://developers.cloudflare.com/ai-search/platform/limits-pricing/)) |
 | **2026-12-31** | **Sandbox SDK 0.x stops getting bug and security fixes** | Plan the move to Sandbox SDK 1.0. ([Cloudflare changelog, 2026-09-30](https://developers.cloudflare.com/changelog/product-group/ai/2)) |
 
 ---
@@ -36,8 +37,8 @@ vercel link && vercel env pull
 npm install @vercel/sandbox dotenv @types/node tsx typescript   # TypeScript
 uv add vercel python-dotenv                                     # Python
 ```
-**Why it matters:** The default code-execution backend for agents built with eve or the AI SDK on Vercel. Python SDK 1.0 and eve 1.0 are covered in [Agent infrastructure](../../architecture/agent-infrastructure/README.md).
-Source: [Sandbox quickstart](https://vercel.com/docs/sandbox/quickstart) · Added: 2026-11-24
+**Why it matters:** The default code-execution backend for agents built with eve or the AI SDK on Vercel. `@vercel/sandbox` 5.0.0 (2026-11-25, npm latest on 2026-11-30) is breaking: the `runtime` option is replaced by `image`, and the sandbox proxy now accepts only its own project's sandboxes. Python SDK 1.0, eve 1.0 and the 5.0 details are covered in [Agent infrastructure](../../architecture/agent-infrastructure/README.md).
+Source: [Sandbox quickstart](https://vercel.com/docs/sandbox/quickstart) · Added: 2026-11-24 · Updated: 2026-11-30
 
 ### Cloudflare Agents SDK · stateful agents on Durable Objects
 The `agents` package adds a lifecycle that starts capabilities such as a harness and WebSockets on a Durable Object, so each agent keeps its own state and can hibernate between events. Recent releases centre on durable harnesses (Pi, OpenCode, Codex) and on `createAI`, which now replaces the separate Workers AI and AI Gateway providers. Needs Node.js 22.19 or later.
@@ -46,7 +47,7 @@ npm create cloudflare@latest -- my-agent --type=hello-world --lang=ts
 cd my-agent
 npm i agents @earendil-works/pi-durable @earendil-works/pi-ai @earendil-works/pi-schema @earendil-works/chord @cloudflare/computer
 ```
-**Why it matters:** One agent per user or task with no idle compute cost. Release notes (latest `agents` 0.34.0, with breaking changes and no rollback) are tracked in [Agent infrastructure](../../architecture/agent-infrastructure/README.md).
+**Why it matters:** One agent per user or task with no idle compute cost. Release notes are tracked in [Agent infrastructure](../../architecture/agent-infrastructure/README.md): 0.34.0 has breaking changes and no rollback. The latest on npm is 0.34.1 (2026-11-25; no release notes found, checked 2026-11-30).
 Sources: [Agents quick start](https://developers.cloudflare.com/agents/getting-started/quick-start) · [github.com/cloudflare/agents](https://github.com/cloudflare/agents) · Added: 2026-11-24
 
 ### Cloudflare Sandbox SDK 1.0 · containers controlled from a Durable Object
@@ -63,8 +64,13 @@ Sources: [Sandbox get started](https://developers.cloudflare.com/sandbox/get-sta
 
 <!-- newest first -->
 
+### AI Gateway can be managed through Vercel MCP; Workflow runs can be purged · 2026-11-24 🆕
+A coding agent connected to Vercel MCP can now create and update AI Gateway **virtual models** (a reusable ID such as `vmc/coding-agent` with saved settings like ZDR), team-wide **routing rules** that redirect or block requests, and **spending budgets** for the team, projects and members. Connecting needs team-level access and AI Gateway permissions, and your Vercel team permissions still apply. Separately, `workflow@5.7.0` and later can delete a finished run's inputs, outputs, hook payloads and error traces from the dashboard, with `workflow delete <runId>`, or with `deleteRuns()` (up to 100 runs). Run metadata stays visible in observability. 5.8.0's new engine is covered in [Agent infrastructure](../../architecture/agent-infrastructure/README.md).
+**Why it matters:** Clients that call a virtual model ID let you switch the model behind it without redeploying. An agent with this access can also change routing and budgets for the whole team, so grant it to a dedicated, least-privilege token. Purging a run is the quick answer to a request to delete data that a durable agent run stored.
+Sources: [Vercel changelog: AI Gateway via Vercel MCP](https://vercel.com/changelog/agents-can-now-manage-ai-gateway-through-vercel-mcp) · [Vercel changelog: delete run data](https://vercel.com/changelog/delete-run-data-workflow-sdk) · Added: 2026-11-30
+
 ### AI Gateway: route only to providers headquartered in countries you choose · 2026-11-23 🆕
-Set `headquarters` in `providerOptions.gateway` to a list of ISO country codes to allow (`['US', 'GB']`) or to exclude (`['!US']`); a list can't mix both. It filters providers, not models, so a model stays available if any allowed provider serves it. Providers with no country on record, stealth models and non-matching BYOK keys are excluded too. Per request it's free on all plans; a team-wide list (Pro and Enterprise) costs $0.10 per 1,000 billed requests, and request lists can only narrow it. The same day Vercel's changelog also announced that AI Gateway now runs canary ZDR audits; details weren't confirmed for this entry.
+Set `headquarters` in `providerOptions.gateway` to a list of ISO country codes to allow (`['US', 'GB']`) or to exclude (`['!US']`); a list can't mix both. It filters providers, not models, so a model stays available if any allowed provider serves it. Providers with no country on record, stealth models and non-matching BYOK keys are excluded too. Per request it's free on all plans; a team-wide list (Pro and Enterprise) costs $0.10 per 1,000 billed requests, and request lists can only narrow it. The same day Vercel started canary ZDR audits: it sends prompts containing unique URLs to providers and flags any provider that later requests one, as a check on top of ZDR contracts.
 **Why it matters:** Lets you meet "no provider based in country X" rules with one option. Note that it controls who owns the provider, not where inference runs; use `inferenceRegion` (US/EU, since 2026-07-27) for that.
 Sources: [Docs: provider headquarters](https://vercel.com/docs/ai-gateway/security-and-compliance/provider-headquarters) · [Docs: ZDR](https://vercel.com/docs/ai-gateway/zdr) · [Changelog: regional inference](https://vercel.com/changelog/regional-inference-now-available-on-ai-gateway) · [Vercel changelog](https://vercel.com/changelog.md) · Added: 2026-11-24
 
@@ -86,6 +92,20 @@ Sources: [Vercel Weekly, 2026-11-16](https://community.vercel.com/t/vercel-weekl
 ## 🟧 Cloudflare
 
 <!-- newest first -->
+
+### Search for Agents (beta): a `/.well-known/search` endpoint for your site · 2026-11-25 🆕
+A Quick Action on a domain's Overview page creates an AI Search instance (`search-for-agents-<ZONE_ID>`), crawls the site and serves a search endpoint at `https://<domain>/.well-known/search`. It takes GET or HTTP QUERY requests and returns matching content as Markdown, not a generated answer. Cloudflare adds discovery metadata to your HTML pages, and to Markdown for Agents responses, so agents can find the endpoint. Defaults are hybrid search, crawling up to 100,000 pages five links deep, and a 24-hour sync. The embedding model and data source can't be changed after creation. It is in beta on all plans, and requests still go through AI Crawl Control and the WAF.
+```bash
+curl --get "https://example.com/.well-known/search" \
+  --data-urlencode "q=How do I verify webhook signatures?"
+```
+**Why it matters:** Your docs or product pages become searchable by agents with no search integration to build. Only turn it on for content you want public, and budget for it: AI Search billing (ingestion, storage, queries) starts on 2026-12-01.
+Sources: [Changelog: Search for Agents](https://developers.cloudflare.com/changelog/post/2026-11-25-search-for-agents/) · [Search for Agents guide](https://developers.cloudflare.com/ai-search/how-to/search-for-agents/) · [AI Search pricing](https://developers.cloudflare.com/ai-search/platform/limits-pricing/) · Added: 2026-11-30
+
+### Agents can activate paid Cloudflare subscriptions from the CLI and MCP · 2026-11-25 🆕
+OAuth sessions used by the `cf` CLI and Cloudflare's MCP servers can now activate Workers Paid, R2 and Zero Trust subscriptions in place. The CLI needs `cf` 1.0.0-rc.5 or later and a fresh `cf auth login` to get the new scopes. The account needs a verified email and a billing profile with a payment method. MCP clients that support MCP 2026-07-28 elicitation show the plan price and ask for permission first. Clients without elicitation are sent to the dashboard instead.
+**Why it matters:** An agent signed in to your account can now start paid plans, so check which agents and tokens hold the new scopes, and keep human approval on the elicitation prompt.
+Source: [Cloudflare changelog](https://developers.cloudflare.com/changelog/post/2026-11-25-activate-pay-as-you-go-cli-mcp/) · Added: 2026-11-30
 
 ### AI Gateway: authentication required, model aliases, stale-key review · 2026-11-03 → 11-06 🆕
 - **11-03:** New gateways have authentication on and can't turn it off (sending `authentication: false` returns 400). Existing gateways keep their setting until you enable it.

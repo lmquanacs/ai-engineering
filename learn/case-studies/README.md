@@ -1,18 +1,33 @@
 # Production case studies & postmortems
 
-_Last updated: 2026-11-23 · Cadence: weekly (Mondays), plus anything exceptional_
+_Last updated: 2026-11-30 · Cadence: weekly (Mondays), plus anything exceptional_
 
 > How real teams shipped agents and what broke. Patterns that survived real traffic are worth more than launch posts. Each entry lists the lessons that carry over to your own work.
 
 ## 📚 Learn this week
 
-**[Anthropic: an update on recent Claude Code quality reports](https://www.anthropic.com/research/april-23-postmortem)** (2026-04-23): a postmortem of three unrelated changes that together made Claude Code seem worse for six weeks. They were a lower default reasoning effort, a caching bug that dropped prior reasoning on every turn after a session went idle, and a system-prompt line limiting verbosity. Each looked safe alone. The bug passed code review, tests and dogfooding, and concurrent experiments hid it. Read it for the fixes: per-model evals and ablations on every prompt change, soak periods and gradual rollouts for anything that trades off intelligence, and treating user reports as signal rather than noise. Added: 2026-11-23
+**[Anthropic: migrating our Messages API to Rust](https://www.anthropic.com/research/migrating-api-to-rust)** (2026-11-25): Claude wrote a first Rust version of the API's core request path in about a week, so the hard part was proving it matched the Python service. That service kept changing, model replies are nondeterministic, and engineers couldn't read customer requests. In April the Rust build passed about 98% of tests, yet only about a quarter of inputs matched on shadowed production traffic. An audit of the ported tests also found more than 100 weakened assertions. The fix was to make production the oracle. The model runs once and its output is replayed through both versions, each step is compared at checkpoints, and every difference is logged as a text-free "fingerprint" (step, prompt piece, first differing byte, lengths). Agents worked in three loops:
+- **Inner:** agents reproduced and fixed each fingerprint in a sandbox, where checks took under a second.
+- **Outer:** fixes passed PR review, then deployed builds were compared on shadowed traffic.
+- **Memory:** reviewers' corrections became CLAUDE.md rules, lints, tests and a merge check that keeps Python and Rust in step.
 
-**Previous picks:** [Anthropic: harness design for long-running apps](https://www.anthropic.com/research/harness-design-long-running-apps) (week of 2026-11-18)
+Public traffic moved to Rust in September 2026, with about 70% less CPU per request and about 20% lower median time to first token *(self-reported)*. Read it for the lesson that "verification, not generation, had become the bottleneck", and for the reviewer who rejected a fix that passed the verifier but would have been thrown away before launch. Numbers: [Successful projects](../successful-projects/README.md). Added: 2026-11-30
+
+**Previous picks:** [Anthropic: an update on recent Claude Code quality reports](https://www.anthropic.com/research/april-23-postmortem) (week of 2026-11-23) · [Anthropic: harness design for long-running apps](https://www.anthropic.com/research/harness-design-long-running-apps) (week of 2026-11-18)
 
 ---
 
 ## 🏭 Case studies
+
+### Shopify · rebuilding the mobile app with agents in 12 weeks · 2026-11-10 (missed earlier) 🆕
+About 30 engineers, working in pairs that each owned a product area on both platforms, moved the Shopify app (300+ screens) from React Native to Swift and Kotlin in 12 weeks. Agents wrote most of the code. Shopify says the real work was everything around the code: the architecture, feedback loops, review, machines and coordination.
+**Lessons:**
+- **Give agents a feedback loop that needs no device:** the Reflex architecture runs app logic headlessly, and a CLI reads and drives every screen's ViewModel in milliseconds instead of minutes per emulator round trip.
+- **Use the existing app as the spec:** written specs went stale within a few checkpoints, so the migration tool checks each small checkpoint against the legacy screen.
+- **Make architecture executable:** examples, architecture.md files, lint rules, and CI checks that fail when iOS and Android diverge.
+- **Size work to what a human can review:** agents review every PR first against the architecture guidelines, a PR is one small checkpoint covering both platforms, and a human decides last. Each day an agent turned that day's review comments into skill and architecture.md updates.
+- **Expect the bottleneck to move:** laptops (hence remote dev environments for agents), then review, merging and duplicate bug fixes, which pod ownership of areas handles better than tickets.
+Source: [Shopify Engineering](https://shopify.engineering/shopify-app-rebuild) · [Reflex architecture](https://shopify.engineering/reflex) · Added: 2026-11-30 · Results: [Successful projects](../successful-projects/README.md)
 
 ### OpenAI · Performance Factory: agents that investigate performance regressions · 2026-11-19 🆕
 A cloud system of Codex workflows. A performance alert opens a task, one agent investigates the root cause, a separate adversarial session tries to disprove the diagnosis, an agent proposes a fix as a PR for an engineer to review, and an agent checks recovery after deploy. Over a little more than three months it tracked more than 1,700 investigations and root-caused more than 600. In a manual review of 100 suggestions, 70% were graded accurate *(self-reported)*.

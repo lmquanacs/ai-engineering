@@ -1,6 +1,6 @@
 # Inference, cost & serving
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-11-30_
 
 > What models cost, how to pay less, and how to serve open models yourself. Prices are list prices in USD per 1M tokens unless stated, and they change often, so check the provider's page before you budget.
 
@@ -8,14 +8,14 @@ _Last updated: 2026-11-29_
 
 | Date | Change | Source |
 |---|---|---|
-| **2026-11-30** | OpenAI's promotional price for **GPT-5.6 Sol** ends (it does not cover GPT-6.x Sol) | [OpenAI pricing](https://developers.openai.com/api/docs/pricing) |
+| **2026-11-30** (today) | OpenAI's promotional price for **GPT-5.6 Sol** ends (it does not cover GPT-6.x Sol); the pricing page still says it runs "until November 30, 2026" | [OpenAI pricing](https://developers.openai.com/api/docs/pricing) |
 | **2026-12-01** | **Gemini 4 Carbon and Gemini 4 Argon double** (introductory pricing ends): $2/$10 → **$4/$20** (cached $0.10 → $0.20; Batch/Flex $1/$5 → $2/$10) | [Google pricing](https://aistudio.google.com/docs/pricing) · [Vertex pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) |
 | **2027-01-01** | **Gemini 3.8 Flash and 3.6 Flash double**: $0.75/$3.75 → **$1.50/$7.50**; context-cache storage $0.50 → $1.00 per MTok-hour | [Google pricing](https://aistudio.google.com/docs/pricing) |
 | **2027-01-11** | OpenAI ends fast/priority `service_tier` for **GPT-5.2, GPT-5.4, GPT-5.4 mini** with EU data residency (Standard only) | [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations) |
-| **2027-01-12** | **Gemini 4 Hydrogen** starts charging for cache writes: $1.875 per 1M tokens (global, Vertex) | [Vertex pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) |
+| **2027-01-12** | **Gemini 4 Hydrogen and Neon** start charging for cache writes: $1.875 (Hydrogen) and $3.75 (Neon) per 1M tokens (global, Vertex) | [Vertex pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) |
 | **2027-03-01** | **GPT-6.2 Astra / Sol Ultrafast** goes from 3× to **6× Standard** (Standard rates unchanged) | [OpenAI pricing](https://developers.openai.com/api/docs/pricing) |
 
-## 💲 Price snapshot (list, standard tier, as of 2026-11-15)
+## 💲 Price snapshot (list, standard tier, as of 2026-11-15; main rows re-checked 2026-11-30)
 
 | Model | Input | Cached input | Output | Discounts |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ _Last updated: 2026-11-29_
 | GPT-6 Luna | $0.10 | $0.01 | $0.50 | — |
 | Gemini 4 Carbon | $2 | $0.10 | $10 | Batch/Flex −50% · ⚠️ rises to $4/$20 Dec 1 |
 | Gemini 4 Argon | $2 | $0.10 | $10 | Batch/Flex −50% · ⚠️ rises to $4/$20 Dec 1 |
-| Gemini 4 Neon | $3 | $0.15 | $15 | Google says 32% cheaper per task than Carbon *(self-reported)* |
+| Gemini 4 Neon | $3 | $0.15 | $15 | Batch −50% · cache writes billed from 2027-01-12 · Google says 32% cheaper per task than Carbon *(self-reported)* |
 | Gemini 4 Hydrogen | $1.50 | $0.075 | $7.50 | Batch/Flex −50% · cache writes billed from 2027-01-12 |
 | Gemini 3.8 Flash | $0.75 | $0.075 | $3.75 | Batch/Flex −50% · ⚠️ rises Jan 1 |
 | Grok 4.7 | $2 | $0.50 | $6 | Batch −20%; 200K+ prompts double |
@@ -39,7 +39,7 @@ _Last updated: 2026-11-29_
 | Qwen4-Max (`qwen4-max`, international) | $1.50 | $0.075 (cache hit) | $4.50 | Explicit cache writes cost extra |
 | Mistral Large 4 | $0.70 | $0.07 | $2.10 | Batch −50% (the pricing page also shows $0.50/$1.50, so confirm for your ID) |
 
-Source: [nhimg LLM pricing tracker](https://nhimg.org/llm-pricing-tracker), read from provider pages on 2026-11-15; GPT-6.2 rows from [OpenAI pricing](https://developers.openai.com/api/docs/pricing) on 2026-11-19; DeepSeek-V4-Pro from [DeepSeek pricing](https://api-docs.deepseek.com/quick_start/pricing) and Qwen4-Max from [Model Studio pricing](https://www.alibabacloud.com/help/en/model-studio/model-pricing) on 2026-11-20. Gemini 4 Carbon and Hydrogen rows from [Vertex pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) (global endpoint) on 2026-11-23. Gemini 4 Neon from the [Google blog](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) on 2026-11-26. GPT-6 Sol is not yet in the table.
+Source: [nhimg LLM pricing tracker](https://nhimg.org/llm-pricing-tracker), read from provider pages on 2026-11-15; GPT-6.2 rows from [OpenAI pricing](https://developers.openai.com/api/docs/pricing) on 2026-11-19; DeepSeek-V4-Pro from [DeepSeek pricing](https://api-docs.deepseek.com/quick_start/pricing) and Qwen4-Max from [Model Studio pricing](https://www.alibabacloud.com/help/en/model-studio/model-pricing) on 2026-11-20. Gemini 4 Carbon and Hydrogen rows from [Vertex pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) (global endpoint) on 2026-11-23. Gemini 4 Neon from the [Google blog](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) on 2026-11-26. GPT-6 Sol is not yet in the table. **Re-checked 2026-11-30** against [Anthropic pricing](https://platform.claude.com/docs/en/about-claude/pricing) (Claude rows), [OpenAI pricing](https://developers.openai.com/api/docs/pricing) (GPT-6.2, GPT-6 Astra, GPT-6.1 Sol), [Vertex pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) (all Gemini 4 rows; Neon is now listed there), [DeepSeek pricing](https://api-docs.deepseek.com/quick_start/pricing) and [xAI release notes](https://docs.x.ai/developers/release-notes) (Grok 4.7): no changes. Qwen4-Max and Mistral Large 4 were not re-checked.
 
 **More trackers:** [getdeploying.com/llms](https://getdeploying.com/llms) (199 models, hand-checked) · [benchlm.ai cost ledger](https://benchlm.ai/llm-pricing) (217 models, with value-for-money scores)
 
@@ -116,4 +116,4 @@ An Apache-2.0 inference engine for Macs, built to serve many concurrent agents (
 Source: [GitHub](https://github.com/Incept5-AI/inferd) · Added: 2026-11-18
 
 ## 🧩 Open-weight models worth serving
-See [LLM news](../news/README.md): Kimi K3.1 Pro (2.8T MoE), Mistral Large 4, Ripple-65B (Apache 2.0), Meta Muse Spark Open, and Thinking Machines' Inkling 2 Small (594B MoE) and Inkling 2 Mini (26.4B looped MoE, 1M context; both Apache 2.0). The lab lists Inkling 2 Mini support in vLLM, SGLang, Ollama and llama.cpp GGUF builds. Check each licence before commercial use.
+See [LLM news](../news/README.md): Kimi K3.1 Pro (2.8T MoE), Mistral Large 4, Ripple-65B (Apache 2.0), Meta Muse Spark Open, and Thinking Machines' Inkling 2 Small (594B MoE) and Inkling 2 Mini (26.4B looped MoE, 1M context; both Apache 2.0). The lab lists Inkling 2 Mini support in vLLM, SGLang, Ollama and llama.cpp GGUF builds. Two more large MoEs landed in late November: **GigaChat 4** (708B / 41B active, MIT, 1M context), whose card pins a specific SGLang commit and also ships FP8 and GGUF repos, and **ERNIE 5.5 Flash Preview** (280B / 14B active, Apache 2.0 for the preview weights), which runs on SGLang or on vLLM (its card pins `vllm==0.32.0` plus Baidu's vLLM-ERNIE plugin, so test before using it with vLLM 0.34). Check each licence before commercial use.

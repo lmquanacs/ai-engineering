@@ -1,6 +1,6 @@
 # Azure for AI engineering
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-11-30_
 
 > What matters on Azure for AI engineers: Microsoft Foundry (models, Foundry Agent Service and hosted agents, Foundry IQ, evaluation and observability), Microsoft Agent Framework for Python and .NET (the successor to Semantic Kernel and AutoGen), the Azure MCP Server, and Spring AI and LangChain4j on Azure. **Microsoft Ignite 2026 ran 17–20 Nov** in San Francisco; the developer-relevant announcements are in the section below. OpenAI model launches live in [LLM news](../../models/news/README.md), non-Azure API features in [LLM APIs](../../build/llm-apis/README.md), and GitHub Copilot in [Coding agents](../../build/coding-agents/README.md).
 
@@ -12,7 +12,7 @@ Retirement dates come from Microsoft's model retirement schedule (re-checked 202
 |---|---|---|
 | **now** | `agent-framework` 1.26.1 and 1.26.2 on PyPI were malicious (2026-11-17). The current PyPI release is 1.26.0 (2026-11-12). Since 2026-11-25 the `microsoft/agent-framework` GitHub repo is offline, with no date to restore it | Pin `agent-framework==1.26.0` (or exact sub-packages) and hold there until Microsoft says otherwise; don't build from the repo or its samples meanwhile. Cleanup steps: [AI security](../../architecture/security/README.md). |
 | **now** | The npm `latest` tag of `@azure/mcp` points to **4.0.0-beta.11** (2026-11-27; NuGet `Azure.Mcp` too), so the documented `@azure/mcp@latest` config pulls a beta. The last stable release is 3.0.0 (2026-10-12) | Pin `@azure/mcp@3.0.0` in shared MCP configs unless you want the beta. ([npm](https://www.npmjs.com/package/@azure/mcp)) |
-| **2026-11-30** | `claude-sonnet-4-5` (Azure Marketplace) retires; listed replacement `claude-sonnet-5-5` | Redeploy and re-run evals before the date. |
+| **2026-11-30 (today)** | `claude-sonnet-4-5` (Azure Marketplace) retires; listed replacement `claude-sonnet-5-5` (date re-checked 2026-11-30) | Move any remaining deployments to `claude-sonnet-5-5` now and re-run evals. |
 | **2026-12-03 → 12-08** | Preview retirements: `DeepSeek-V4-Flash-0731` (12-03), `MAI-Transcribe-2-Streaming` (12-04), `gpt-chat-latest` 2026-05-28 (12-08) | Pin newer versions (for example `DeepSeek-V4.1-Flash-1017`, which retires 2027-03-06) or move off. |
 | **2026-12-09** | `Ministral-3B` → `ministral-ministral-4b-instruct`; `mistral-medium-2505` → `mistral-medium-3-5` (Marketplace) | Switch deployments. |
 | **2026-12-15** | `whisper` 001, `tts` 001 and `tts-hd` 001 retire, plus DeepSeek-V4-Pro-0813, DeepSeek-V4.1-Flash (preview) and Cohere-parse-v5 (preview) | Move speech workloads to the `gpt-4o-*-transcribe`/`-tts` family or newer; note those retire in 2027 too (below). |
@@ -34,7 +34,7 @@ Sources: [Model retirement schedule](https://learn.microsoft.com/en-sg/Azure/fou
 ## ⭐ Start here
 
 ### Microsoft Agent Framework · Python and .NET agent SDK 🆕
-Microsoft's open-source framework for single agents and graph-based multi-agent workflows, from the Semantic Kernel and AutoGen teams. Python and .NET are the main SDKs; Go is in public preview. It works with Foundry, Azure OpenAI, OpenAI and other providers, and Python installs can be trimmed to `agent-framework-core` plus provider packages such as `agent-framework-foundry`. Latest versions checked 2026-11-24: `agent-framework` 1.26.0 on PyPI (2026-11-12) and `Microsoft.Agents.AI` 1.28.0 on NuGet.
+Microsoft's open-source framework for single agents and graph-based multi-agent workflows, from the Semantic Kernel and AutoGen teams. Python and .NET are the main SDKs; Go is in public preview. It works with Foundry, Azure OpenAI, OpenAI and other providers, and Python installs can be trimmed to `agent-framework-core` plus provider packages such as `agent-framework-foundry`. Latest versions checked 2026-11-30: `agent-framework` 1.26.0 on PyPI (2026-11-12) and `Microsoft.Agents.AI` 1.28.0 on NuGet.
 ```bash
 pip install agent-framework                                   # Python
 dotnet add package Microsoft.Agents.AI.Foundry --prerelease   # .NET
@@ -100,7 +100,8 @@ Microsoft has made the `microsoft/agent-framework` repository unavailable "as a 
 **Why it matters:** CI jobs that clone the repo, vendor its samples or install from a Git URL will fail until it returns. If either bad version was ever installed, rebuild from a clean image rather than downgrading in place.
 **Update 2026-11-28:** The repo is still offline: its files return 404, while other Microsoft repos load. Microsoft has posted no new guidance (the blog's newest post is still the 11-25 update). PyPI's latest is still 1.26.0, and NuGet's `Microsoft.Agents.AI` is still 1.28.0, so keep the pin.
 **Update 2026-11-29:** No change. PyPI `agent-framework` is still 1.26.0 and NuGet `Microsoft.Agents.AI` is still 1.28.0. Microsoft's post (last modified 2026-11-26) still gives no timeline for restoring the repo, so keep the pin.
-Source: [Microsoft Agent Framework blog](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update/) · [PyPI: agent-framework](https://pypi.org/project/agent-framework/) · Added: 2026-11-27 · Updated: 2026-11-29
+**Update 2026-11-30:** Still no change. PyPI `agent-framework` is 1.26.0 and NuGet `Microsoft.Agents.AI` is 1.28.0. The Agent Framework blog has no post newer than the 11-25 update (last modified 2026-11-26). Keep the pin.
+Source: [Microsoft Agent Framework blog](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update/) · [PyPI: agent-framework](https://pypi.org/project/agent-framework/) · Added: 2026-11-27 · Updated: 2026-11-30
 
 ### Foundry Ignite recap: details that change your code · 2026-11-24 🆕
 Microsoft's Ignite roundup (most launches are covered above) adds a few practical details. The **model router** accepts `model="auto"` on the Responses API without deploying a router first (preview). When a **budget block** stops a non-streaming request, Foundry returns HTTP 429 with `x-ms-budget-cause: budget_exceeded`, and the post says not to retry it as a transient rate limit. Registering an **external agent** with `ExternalAgentDefinition` needs `azure-ai-projects` 2.11.0 or later, a connected Application Insights resource, and a `gen_ai.agent.id` attribute on the top-level `invoke_agent` span. The **Foundry Dev Pack** is GA. It installs the `azd ai` CLI, a skill, the VS Code toolkit and a GitHub Copilot plugin in one step (`winget install Microsoft.FoundryDevPack` on Windows). Using Microsoft-Decision-1 as an evaluation judge needs `azure-ai-evaluation` 1.18.12 or later.

@@ -7,6 +7,7 @@ Newest first. Each edition is written by the scheduled research agent at about 9
 
 ### November
 
+- [Mon 30 Nov 2026](2026/11/2026-11-30.md): OpenAI self-serve fine-tuning cutoff moved up to 2026-12-15 · Sonnet 4.5 retires and Opus 4.8 fast mode removed today · agentdock auth fix in v1.2.0, ContextForge identity leak · Cloudflare Search for Agents · Anthropic's Messages API port to Rust is Learn this week
 - [Sun 29 Nov 2026](2026/11/2026-11-29.md): Octop and agentdock agent runtimes ship unauthenticated admin APIs · Bedrock gives Opus 4.5 until 2027-05-23 · qwen4-max-preview now billed at full price · Gemini 4 Neon rejects thinking_budget · Koog 1.4.0 tracing fixes · Ollama drops JetPack 5
 - [Sat 28 Nov 2026](2026/11/2026-11-28.md): Airflow common.ai prompt-to-RCE fix · Copilot CLI MCP approval leak · Copilot code review billing moves to orgs 12-30 · LangChain4j 1.24.1 Tika 10M-char cap · OTel GenAI semconv v0.1.0 renames · five MCP server CVEs
 - [Fri 27 Nov 2026](2026/11/2026-11-27.md): Correction: Sonnet 4.5 stays on Bedrock until 2027-04-08 · Agent Framework repo offline, hold at 1.26.0 · AI SDK follow-up fix for image streams · Instructor 1.18.0 behaviour changes · WordPress MCP plugin CVEs · Lambda MicroVMs for agent code

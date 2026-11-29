@@ -1,6 +1,6 @@
 # Libraries · ☕ JVM (Java / Kotlin / Spring Boot)
 
-← [Back to Libraries](README.md) · _Last updated: 2026-11-29_
+← [Back to Libraries](README.md) · _Last updated: 2026-11-30_
 
 | Library | Latest confirmed | What it is | Pick it when |
 |---|---|---|---|
@@ -63,4 +63,4 @@ Kotlin-first / multiplatform ──► Koog
 Quarkus / Micronaut ──► LangChain4j (+ LangGraph4j for graphs)
 ```
 
-Version numbers confirmed on 2026-11-28 at [Maven Central](https://repo1.maven.org/maven2/) (artifact publish dates).
+Version numbers confirmed on 2026-11-30 at [Maven Central](https://repo1.maven.org/maven2/) (artifact publish dates). No new Spring AI, Embabel, Koog, LangChain4j or MCP Java SDK release since the dates above.

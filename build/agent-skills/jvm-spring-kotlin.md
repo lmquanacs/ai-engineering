@@ -1,6 +1,6 @@
 # Agent skills · ☕ Java / Kotlin + Spring Boot
 
-← [Back to Agent skills](README.md) · _Last updated: 2026-11-23_
+← [Back to Agent skills](README.md) · _Last updated: 2026-11-30_
 
 > Skills that make agents write idiomatic Spring Boot 4 code in Java or Kotlin, including Gradle Kotlin DSL builds. Also see the [Spring Boot + Kotlin starter skill](starter-skills/spring-boot-kotlin/SKILL.md).
 
@@ -16,10 +16,10 @@ claude plugin marketplace add Kotlin/kotlin-agent-skills
 claude plugin install kotlin-agent-skills@Kotlin
 ```
 Note: the plugin turns on a remote MCP server (no credentials needed) automatically; use the skills CLI or copy single skill folders if you only want the skills.
-Source: [github.com/kotlin/kotlin-agent-skills](https://github.com/kotlin/kotlin-agent-skills) · 10 skills, ~14.3K installs, `kotlin-backend-jpa-entity-mapping` ~1.9K on [skills.sh](https://skills.sh/kotlin/kotlin-agent-skills) (2026-11-23) · Added: 2026-11-23
+Source: [github.com/kotlin/kotlin-agent-skills](https://github.com/kotlin/kotlin-agent-skills) · 10 skills, ~15.0K installs, `kotlin-backend-jpa-entity-mapping` ~2.0K on [skills.sh](https://skills.sh/kotlin/kotlin-agent-skills) (2026-11-30) · Added: 2026-11-23
 
 ### kotlin-springboot · `github/awesome-copilot`
-Best practices for idiomatic Spring Boot with Kotlin: constructor injection, immutability, package structure, and using Kotlin features rather than Java-style code. About 9.8K installs (2026-11-23).
+Best practices for idiomatic Spring Boot with Kotlin: constructor injection, immutability, package structure, and using Kotlin features rather than Java-style code. About 9.9K installs on [skills.sh](https://skills.sh/github/awesome-copilot/kotlin-springboot) (2026-11-30).
 **Why it matters:** It is maintained in GitHub's official awesome-copilot repo and works in Claude Code, Copilot and others through the open skill format.
 ```bash
 npx -y skills add github/awesome-copilot --skill kotlin-springboot --agent claude-code
@@ -32,7 +32,7 @@ Scaffolds a Spring Boot + Kotlin project skeleton (Java 21, Docker and Docker Co
 ```bash
 npx -y skills add github/awesome-copilot --skill create-spring-boot-kotlin-project --agent claude-code
 ```
-Source: [claudemarketplaces.com listing](https://claudemarketplaces.com/skills/github/awesome-copilot/create-spring-boot-kotlin-project) · Added: 2026-11-18
+Source: [claudemarketplaces.com listing](https://claudemarketplaces.com/skills/github/awesome-copilot/create-spring-boot-kotlin-project) · ~8.7K installs on [skills.sh](https://skills.sh/github/awesome-copilot/create-spring-boot-kotlin-project) (2026-11-30) · Added: 2026-11-18
 
 ### spring-boot-skills · `rrezartprebreza/spring-boot-skills`
 Eighteen production-oriented Spring Boot skills, for example `rest-api-conventions` and `spring-data-jpa`. Each one has a `SKILL.md` stating when it should trigger. You can drop individual skills into `.claude/skills/`.

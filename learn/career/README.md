@@ -1,6 +1,6 @@
 # AI engineer career & skills
 
-_Last updated: 2026-11-23_
+_Last updated: 2026-11-30_
 
 > What the AI engineer role asks for, how to build those skills, and where to learn them. Useful whether you're moving into the role, levelling up in it, or hiring for it.
 
@@ -28,12 +28,18 @@ Each row links to the part of this repo that keeps it current.
 - Measure quality: build an eval set, choose metrics, use LLM-as-judge carefully.
 - Cut cost or latency by half without losing quality.
 - Defend against prompt injection in a feature that reads user or web content.
+- Let agents migrate a live service: how you would prove parity and what a human reviews (see [Anthropic's Rust migration](../case-studies/README.md)).
 
 ---
 
 ## 🗞️ Latest
 
 <!-- newest first: writing on the role, hiring trends with named sources, courses, books, talks -->
+
+### Anthropic and Shopify: the engineer's job moves to verifiers, rules and review · 2026-11-25 / 2026-11-10 🆕
+Two production write-ups from teams whose agents wrote most of the code describe the same change. At Anthropic, engineers on the Messages API port to Rust began inside the loop, running Claude and chasing differences themselves. They then moved to reviewing agents' fixes in Slack, and finally to writing the rules and checks the agents work within. At Shopify, engineers on the mobile rebuild worked in pairs, each steering several agents. Their time went into architecture, patterns for agents to copy, feedback loops and reviewing intent rather than typing code.
+**Why it matters:** These are the skills to build and to interview for now: designing a verification signal, turning review comments into rules, lints and tests, and sizing work to what a human can review. Details: [Case studies](../case-studies/README.md) · numbers: [Successful projects](../successful-projects/README.md).
+Sources: [Anthropic engineering](https://www.anthropic.com/research/migrating-api-to-rust) · [Shopify Engineering](https://shopify.engineering/shopify-app-rebuild) · Added: 2026-11-30
 
 ### Runway: what engineers do once agents ship most of the code · 2026-11-20 🆕
 Runway's write-up on handing its delivery pipeline to agents describes how the engineering job changed. Each time agents sped up one stage, the bottleneck moved to the next (review, then approval, then QA, then coordination). Engineers now spend their time on enabling work: removing access and infrastructure blockers, making codebases easier for agents to work in, and measuring friction.

@@ -1,16 +1,25 @@
 # Claude Code mastery
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-11-30_
 
 > Tips, tricks and workflows for getting the most out of Claude Code, refreshed every day. Release notes and upgrade warnings stay in [Coding agents & IDEs](../coding-agents/README.md); this page is about *how to use it well*.
 
 ## 💡 Tip of the day
 
-### Free up context without losing your opening instructions: `/rewind` → Summarize from here
-When a debugging detour has filled the context, run `/rewind` (alias `/undo`), or press `Esc` twice with an empty prompt, and pick the prompt where the detour started. **Summarize from here** compresses everything from that point on, and **Summarize up to here** compresses everything before it and keeps later messages as they are. To steer the summary, highlight the option with the arrow keys and type into the **add context (optional)** row, for example "keep the failing test names and the root cause", then press `Enter`. Pressing the option's number key summarizes straight away, without instructions. The docs call it "like a targeted `/compact`".
-Gotchas: summarizing doesn't touch files on disk, and the original messages stay in the session transcript. To try another approach without changing this session, use `/branch` or `claude --continue --fork-session` instead. If you also pick **Restore code**, it doesn't revert files that only Bash commands changed, edits by background subagents (forked skills run in the background by default), or symlinked and hard-linked files. Snapshots cover the 100 most recent checkpoints and are swept about 30 days after the session last saved one (`cleanupPeriodDays`).
-**Why it matters:** `/compact` squashes the whole session, including the instructions you gave at the start. Summarizing from a midpoint keeps those instructions verbatim and only shrinks the noise.
-Source: [Checkpointing: rewind and summarize](https://code.claude.com/docs/en/checkpointing#rewind-and-summarize) · Added: 2026-11-29
+### Pay for speed only while you're waiting on it: `/fast` and `fastModePerSessionOptIn`
+Run `/fast`, press Space to toggle and Enter to confirm, when latency is what's slowing you down (live debugging, rapid iteration). It keeps the same model and runs it faster at a higher per-token price; the docs say up to 2.5× faster *(self-reported)*. A `↯` next to the prompt shows it's on, and running `/fast` again tells you whether it is. On the Anthropic API, fast mode works on Fable 5.2, Opus 5.5, Opus 5 and Opus 4.8; turning it on from another model switches you to Opus 5.5 (v2.1.280+). Turn it on at the **start** of a session: the first time you enable it in a conversation, the whole context is billed at the uncached fast-mode input price, and fast and standard speed keep separate caches, so every switch re-reads the conversation. By default the toggle sticks across sessions. To make every session start at standard speed and opt in each time, add this to any settings file (Team and Enterprise owners can push it through server-managed settings):
+```json
+{
+  "fastModePerSessionOptIn": true
+}
+```
+For one scripted run, pass it in `--settings`. It then applies to that session only and isn't saved as your default (v2.1.205+):
+```bash
+claude -p --settings '{"fastMode": true}' "query"
+```
+Gotchas: **fast mode for Opus 4.8 is removed today (2026-11-30).** If a session is still on Opus 4.8 with fast mode on, the API rejects its requests, so `/model` to Opus 5.5 to keep fast mode, or run `/fast off` to stay on Opus 4.8 at standard speed. On subscription plans, fast mode is paid only from usage credits, even while you have plan usage left (`/usage-credits` opens that setting, or on Team and Enterprise asks your admins), and Team and Enterprise orgs need an Owner to enable it first. It isn't available on Amazon Bedrock, Microsoft Foundry or Claude Platform on AWS. On Google Cloud's Agent Platform it covers only Fable 5.2, in region `global`, `us` or `eu`, and the `fastMode` setting is ignored there. Behind an LLM gateway, the availability check goes straight to `api.anthropic.com`; the docs list the `CLAUDE_CODE_SKIP_FAST_MODE_*` variables for when it fails. `CLAUDE_CODE_DISABLE_FAST_MODE=1` turns fast mode off completely. Fast mode and a lower effort level stack, for the quickest turns on simple tasks.
+**Why it matters:** fast mode is a meter that runs while you're working. Switching it on per session, at the start, keeps the speed where you need it and stops a forgotten toggle from billing every parallel session at fast-mode rates.
+Source: [Fast mode](https://code.claude.com/docs/en/fast-mode) · [Require per-session opt-in](https://code.claude.com/docs/en/fast-mode#require-per-session-opt-in) · [Understand the cost tradeoff](https://code.claude.com/docs/en/fast-mode#understand-the-cost-tradeoff) · Added: 2026-11-30
 
 ---
 
@@ -87,6 +96,12 @@ Source: [Best practices: start runs on a schedule or an event](https://code.clau
 ## 🗞️ Latest tips
 
 <!-- newest first: new workflows, tips from official docs and Anthropic posts, proven practitioner techniques. Each previous "Tip of the day" moves here. -->
+
+### Free up context without losing your opening instructions: `/rewind` → Summarize from here 🆕
+When a debugging detour has filled the context, run `/rewind` (alias `/undo`), or press `Esc` twice with an empty prompt, and pick the prompt where the detour started. **Summarize from here** compresses everything from that point on, and **Summarize up to here** compresses everything before it and keeps later messages as they are. To steer the summary, highlight the option with the arrow keys and type into the **add context (optional)** row, for example "keep the failing test names and the root cause", then press `Enter`. Pressing the option's number key summarizes straight away, without instructions. The docs call it "like a targeted `/compact`".
+Gotchas: summarizing doesn't touch files on disk, and the original messages stay in the session transcript. To try another approach without changing this session, use `/branch` or `claude --continue --fork-session` instead. If you also pick **Restore code**, it doesn't revert files that only Bash commands changed, edits by background subagents (forked skills run in the background by default), or symlinked and hard-linked files. Snapshots cover the 100 most recent checkpoints and are swept about 30 days after the session last saved one (`cleanupPeriodDays`).
+**Why it matters:** `/compact` squashes the whole session, including the instructions you gave at the start. Summarizing from a midpoint keeps those instructions verbatim and only shrinks the noise.
+Source: [Checkpointing: rewind and summarize](https://code.claude.com/docs/en/checkpointing#rewind-and-summarize) · Added: 2026-11-29
 
 ### Get JSON your script can trust from `claude -p --json-schema` 🆕
 For a CI step or build script that acts on Claude's answer, pass a JSON Schema with `--output-format json`. The answer comes back validated in the `structured_output` field, next to the session ID and usage, instead of as prose you have to parse. Cap the run with `--max-turns` and `--max-budget-usd` so a confused run can't loop or overspend.
@@ -222,7 +237,7 @@ Gotchas: if any injected command fails (non-zero exit, apart from exit 1 from se
 **Why it matters:** skills like "review my diff" or "summarise this PR" start from the real data on the first turn, and the result is the same every time.
 Source: [Skills: inject dynamic context](https://code.claude.com/docs/en/skills#inject-dynamic-context) · Added: 2026-11-23
 
-### Give an MCP server to one subagent only, with `mcpServers:` 🆕
+### Give an MCP server to one subagent only, with `mcpServers:`
 Define a heavy server (Playwright, a database) inline in a subagent's frontmatter instead of in `.mcp.json`: it connects when that subagent starts and disconnects when it finishes, so its tool descriptions never load into the main conversation. A bare name in the list (such as `github`) reuses a server already configured in the session.
 ```yaml
 ---

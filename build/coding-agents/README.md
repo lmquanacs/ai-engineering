@@ -1,6 +1,6 @@
 # Coding agents & IDEs
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-30_
 
 > Release notes that change how you work in Claude Code, Codex, Cursor, Copilot, Gemini CLI, Antigravity, Devin and Kiro. Only items worth acting on are included.
 
@@ -31,7 +31,8 @@ _Last updated: 2026-11-28_
 | now | Claude Code 2.1.332: terminal and VS Code sessions on Sonnet 5/5.5 via Bedrock Mantle, Agent Platform or Foundry start in auto mode when no mode is set | Set `disableAutoMode` to `"disable"` if you don't want that |
 | now | Claude Code 2.1.332: desktop Code tab OpenTelemetry `service.name` is now `claude-code-desktop`; self-hosted runner OAuth tokens may start `oat02-` | Update dashboards keyed on `claude-code` (or set `OTEL_SERVICE_NAME`) and proxy rules or log scrubbers that match only `oat01-` |
 | on/after **2026-11-30** | Claude Code: marketplaces in managed `extraKnownMarketplaces` start auto-updating by default (2.1.331 notice) | Set `"autoUpdate": false` on any managed marketplace you want to keep pinned |
-| by **2026-11-30** | Claude Sonnet 4.5 retires on Anthropic's API (on Amazon Bedrock it is Legacy, with end of life **2027-04-08**) | Update `model` settings, `CLAUDE.md` and CI configs that pin it |
+| **today, 2026-11-30** | Claude Sonnet 4.5 retires on Anthropic's API (on Amazon Bedrock it is Legacy, with end of life **2027-04-08**) | Update `model` settings, `CLAUDE.md` and CI configs that still pin it; API retirement details are in [LLM news](../../models/news/README.md#-action-items) |
+| **today, 2026-11-30** | Claude Code: fast mode for Opus 4.8 is removed, and the API rejects requests from a session still on Opus 4.8 with fast mode on | `/model` to Opus 5.5 to keep fast mode (Claude Code v2.1.280+), or `/fast off` to stay on Opus 4.8 at standard speed ([how-to](../claude-code/README.md#-tip-of-the-day)) |
 | now | Kiro Enterprise: GPT 6.2 Astra (preview) costs 7.2× credits, 14.4× over 272K tokens | Set `credit_pool.usage_limit` before you enable it ([AWS › Kiro](../../platforms/aws/README.md)) |
 | **2026-12-14** | Copilot retires Claude Fable 5, Claude Haiku 4.5, Gemini 3.8 Flash, Gemini 4 Argon, Grok 4.6 and Kimi K3 | Move to Fable 5.2, Haiku 5.5, Gemini 4 Hydrogen, Gemini 4 Carbon and Grok 4.7 (no Kimi replacement announced yet) |
 | **2026-12-18** | Copilot retires MAI-Code-1.1-Flash | Switch to the latest MAI Code Flash model (MAI-Code-2-Flash is in the Copilot CLI picker from 1.0.115) |
@@ -88,12 +89,12 @@ Missed earlier. On Linux, other processes running as you (including commands the
 **Why it matters:** If your team relies on dashboard prompt hooks as a guardrail, CLI sessions were bypassing them until this release.
 Source: [Cursor release notes](https://cursor.com/docs/release-notes) · Added: 2026-11-24
 
-### Devin: Access and Sharing, Devin Bots · 2026-11-19 → 11-20 🆕
+### Devin: Access and Sharing, Devin Bots · 2026-11-19 → 11-20
 **Access and Sharing** (gradual rollout, off by default, enabled through your Cognition rep) adds user groups: secrets, environments, sessions, automations, playbooks, skills, MCP servers and knowledge can be shared with a group, and each session has its own sharing setting. Sessions started from Slack still reply in the channel, but only people the session is shared with can instruct it. Service users and bots now use only resources explicitly granted to them. **Devin Bots** (Nov 19) are always-on Devins with their own identity, memory and permissions that split a goal into parallel cloud sessions and drive each to a mergeable PR, starting from templates such as QA engineer, reviewer or on-call.
 **Why it matters:** Once sharing is on, teammates' Slack instructions are ignored until a session is shared with them; audit what bots and service users are granted.
 Source: [Devin release notes](https://docs.devin.ai/release-notes/overview) · Added: 2026-11-22
 
-### Google Antigravity App 2.34.0: MCP Apps, Gemini 4 Neon for API-key users · 2026-11-20 🆕
+### Google Antigravity App 2.34.0: MCP Apps, Gemini 4 Neon for API-key users · 2026-11-20
 Gemini 4 Neon and the Neon Orchestrator now work on eligible paid consumer plans, with Gemini API keys and with Application Default Credentials; MCP App support arrives. Also: choose Enter or Ctrl/Cmd+Enter to send, side questions from selected terminal output, and new marketplace plugins. Fixes include skills without a frontmatter `name` colliding (they now take their folder name), plugins whose manifest starts with a UTF-8 BOM silently failing to load, and staged updates corrupting Windows installs.
 **Why it matters:** Not a security release, but skill authors who relied on folder names should re-check that their skills load.
 Source: [Antigravity changelog](https://antigravity.google/docs/changelog) · Added: 2026-11-22
@@ -193,6 +194,9 @@ Source: [Devin release notes](https://docs.devin.ai/release-notes/overview#novem
 ### DeepSeek Harness: Creator Mode · 2026-11-05
 Turns chat prompts into installable coding-harness plugins.
 Source: [deepseek-ai/deepseek-harness](https://github.com/deepseek-ai/deepseek-harness) · Added: 2026-11-18
+
+Release check (2026-11-30): no new stable Claude Code (2.1.332 is still `latest` on npm; `stable` is 2.1.326), Codex (0.172.0), Copilot CLI (1.0.117; 1.0.118 is a prerelease), Cursor or Kiro releases since the entries above. Gemini CLI 0.71.0 (2026-11-24, patched the same day as 0.71.1) only moves PowerShell parsing off the UI thread and caches shell parses, with nothing to act on. Antigravity App 2.35.1–2.35.2 (11-24/25) resume interrupted conversations after a restart and let you switch models mid-turn. Devin's 11-24 to 11-27 notes add an admin switch requiring a person to approve automations that Bots save (under Trigger policies).
+Sources: [npm: claude-code](https://www.npmjs.com/package/@anthropic-ai/claude-code?activeTab=versions) · [Gemini CLI release notes](https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/changelogs/latest.md) · [Antigravity changelog](https://antigravity.google/docs/changelog) · [Devin release notes](https://docs.devin.ai/release-notes/overview)
 
 ## 📐 Big picture: the stack is layering, not consolidating
 

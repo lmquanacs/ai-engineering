@@ -1,6 +1,6 @@
 # Agent skills · 🐍 Python
 
-← [Back to Agent skills](README.md) · _Last updated: 2026-11-24_
+← [Back to Agent skills](README.md) · _Last updated: 2026-11-30_
 
 > Skills that make coding agents write, run and review Python the way a careful team would. Also see the [Python starter skill](starter-skills/python-service/SKILL.md), which you can copy into `.claude/skills/` and edit.
 
@@ -15,7 +15,7 @@ npx skills add pydantic/skills --skill building-pydantic-ai-agents
 claude plugin marketplace add pydantic/skills
 claude plugin install pydantic@pydantic-skills
 ```
-Source: [Pydantic: skills for Claude Code and other agents](https://pydantic.dev/articles/pydantic-ai-logfire-claude-code-skills.md) · [github.com/pydantic/skills](https://github.com/pydantic/skills) · `building-pydantic-ai-agents` ~6.6K installs on [skills.sh](https://skills.sh/pydantic/skills/building-pydantic-ai-agents) (2026-11-23) · Added: 2026-11-19
+Source: [Pydantic: skills for Claude Code and other agents](https://pydantic.dev/articles/pydantic-ai-logfire-claude-code-skills.md) · [github.com/pydantic/skills](https://github.com/pydantic/skills) · `building-pydantic-ai-agents` ~6.8K installs on [skills.sh](https://skills.sh/pydantic/skills/building-pydantic-ai-agents), ~28K across the repo's 24 skills (2026-11-30). The same skill also ships inside the `pydantic-ai-slim` wheel (`pydantic_ai/.agents/skills/`) and its files changed between 2.75.0 and 2.77.0 · Added: 2026-11-19
 
 ### langchain-ai/langchain-skills · official LangChain, LangGraph and Deep Agents skills, now one plugin 🆕
 LangChain's official skills (Deep Agents, LangGraph, LangChain, LangSmith evals; Python and TypeScript) now ship as a single `langchain-skills` plugin that replaces the many small standalone skills such as `langgraph-fundamentals` and `langchain-rag`, and the separate `langsmith-skills` plugin. The old names still install but now only add a short redirect. The plugin also registers two documentation MCP servers (`https://docs.langchain.com/mcp` and `https://reference.langchain.com/mcp`) that need no credentials; the skills-only install adds none. The repo calls itself early development.
@@ -27,7 +27,7 @@ claude plugin install langchain-skills --marketplace langchain-ai/langchain-skil
 npx skills add langchain-ai/langchain-skills --skill '*' --yes
 ```
 Note: third-party marketplaces don't auto-update by default; turn it on in `/plugin` → Marketplaces, or set `"autoUpdate": true` on the `langchain-skills` entry in `~/.claude/settings.json`. The README lists the exact `npx skills remove ...` command for the retired skills.
-Source: [github.com/langchain-ai/langchain-skills](https://github.com/langchain-ai/langchain-skills) · plugin 0.4.2, 279K total installs on [skills.sh](https://skills.sh/langchain-ai/langchain-skills) (2026-11-24) · Added: 2026-11-24
+Source: [github.com/langchain-ai/langchain-skills](https://github.com/langchain-ai/langchain-skills) · plugin 0.4.2 (2026-11-24), ~281K total installs across 44 skills on [skills.sh](https://skills.sh/langchain-ai/langchain-skills) (2026-11-30) · Added: 2026-11-24
 
 ### adk-agent-builder · `google/adk-python` · official Google ADK skill 🆕
 Google ships a skill inside the Agent Development Kit repo for building ADK Python agents: LLM agents with tools, graph workflows, conditional routing, fan-out and join, delegation between agents and human-in-the-loop pauses. It splits guidance into reference files and tells the agent to load only the one it needs, and says its APIs were checked against `google-adk` 2.14.0. The other `adk-*` skills in the repo (style, git, PR triage) are for ADK contributors, not users.
@@ -35,7 +35,7 @@ Google ships a skill inside the Agent Development Kit repo for building ADK Pyth
 ```bash
 npx skills add https://github.com/google/adk-python --skill adk-agent-builder
 ```
-Source: [github.com/google/adk-python](https://github.com/google/adk-python) · ~767 installs on [skills.sh](https://skills.sh/google/adk-python/adk-agent-builder) (2026-11-23) · Added: 2026-11-23
+Source: [github.com/google/adk-python](https://github.com/google/adk-python) · ~856 installs on [skills.sh](https://skills.sh/google/adk-python/adk-agent-builder) (2026-11-30) · Added: 2026-11-23
 
 ### Python skills leaderboard · claudeskills.info
 A ranked list of the 20 most-installed Python-specific skills, drawn from 104 qualifying skills. The top three are `python-executor` (sandboxed execution via inference.sh, ~34K installs), `python-design-patterns` and `async-python-patterns`.
@@ -53,7 +53,7 @@ Wraps Microsoft's MarkItDown to convert PDFs, Office files and HTML into clean m
 ```bash
 npx -y skills add k-dense-ai/scientific-agent-skills --skill markitdown --agent claude-code
 ```
-Source: [github.com/k-dense-ai/scientific-agent-skills](https://github.com/k-dense-ai/scientific-agent-skills) · Added: 2026-11-18
+Source: [github.com/k-dense-ai/scientific-agent-skills](https://github.com/k-dense-ai/scientific-agent-skills) · ~2.4K installs on [skills.sh](https://skills.sh/k-dense-ai/scientific-agent-skills/markitdown) (2026-11-30) · Added: 2026-11-18
 
 ### superpowers TDD loop (language-agnostic, works well for pytest)
 See [Agent skills → superpowers](README.md#superpowers--obrasuperpowers--methodology). Pair it with a project skill that names your test command (`uv run pytest -q`) so the agent runs tests rather than guessing.

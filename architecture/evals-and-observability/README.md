@@ -1,6 +1,6 @@
 # Evals & observability
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-11-30_
 
 > You can't improve an agent you can't see. This page covers tracing, evals, benchmarks and the standards underneath them.
 
@@ -96,6 +96,7 @@ Source: [arXiv 2611.26942](https://arxiv.org/abs/2611.26942) · [NeurIPS 2026 po
 ### Arize Phoenix 22.0: cost tracking for decision and embedding spans; phoenix-otel on OTel JS 3 · 2026-11-18 → 11-20
 `@arizeai/phoenix-otel` moves to OpenTelemetry JS 3 (breaking; new `sampler`/`spanLimits` options on `register()`). `arize-phoenix` 22.0.0 tracks cost for DECISION and EMBEDDING spans and adds a `type` column to `generative_models`, which is a database migration (no manual steps, per the notes).
 **Why it matters:** TS users must move to OTel JS 3 when upgrading phoenix-otel; self-hosters should back up before 22.0.
+**Update 2026-11-30:** Phoenix's 11-23 release note adds one more breaking change: the `cumulative_*` fields are gone from span and trace filters, so check saved filters and queries that use them. `arize-phoenix` 22.1.0 (2026-11-26) is the current release.
 Source: [Phoenix release notes](https://arize.com/docs/phoenix/release-notes) · [Phoenix CHANGELOG](https://raw.githubusercontent.com/Arize-ai/phoenix/main/CHANGELOG.md) · Added: 2026-11-21
 
 ### LLM judges follow the scale, not just the rubric · arXiv 2611.25588 + 2611.26077 · 2026-11-19

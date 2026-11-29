@@ -183,7 +183,7 @@ A SageMaker-managed gateway that routes requests across every HyperPod cluster y
 **Why it matters:** Cross-Region overflow and failover for self-hosted LLMs on HyperPod without your own load balancers or DNS. Note that each published cluster's Network Load Balancer is billed even when no gateway uses it.
 Source: [AWS ML blog](https://aws.amazon.com/blogs/machine-learning/introducing-amazon-sagemaker-hyperpod-global-inference-gateway-one-endpoint-across-regions-and-clusters/) · Added: 2026-11-23
 
-### Vector filters: S3 Vectors 40 KB metadata, DynamoDB `SearchVectors` filters · 2026-11-20 🆕
+### Vector filters: S3 Vectors 40 KB metadata, DynamoDB `SearchVectors` filters · 2026-11-20
 S3 Vectors raises filterable metadata per vector from 2 KB to 40 KB (default for new vector buckets; existing indexes need `UpdateIndexMode` to switch to enhanced index mode; no extra cost). DynamoDB `SearchVectors` filters now accept range comparisons and `BETWEEN` on numbers, `IN`, `attribute_exists`/`attribute_not_exists` and `AND`/`OR`/`NOT`, applied during the search so every result matches.
 **Why it matters:** Permission, tenant and date filters can live in the vector store instead of post-filtering, which also fixes short result pages. Patterns: [RAG & retrieval](../../architecture/rag-and-retrieval/README.md).
 Source: [S3 Vectors 40 KB metadata](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-vectors-raises-filterable-metadata-40kb-per-vector/) · [DynamoDB vector filters](https://aws.amazon.com/about-aws/whats-new/2026/11/dynamodb-vector-filters/) · Added: 2026-11-22

@@ -1,6 +1,6 @@
 # Libraries · 🐍 Python
 
-← [Back to Libraries](README.md) · _Last updated: 2026-11-30_
+← [Back to Libraries](README.md) · _Last updated: 2026-12-01_
 
 | Library | Latest confirmed | What it is | Pick it when |
 |---|---|---|---|
@@ -9,7 +9,7 @@
 | [**MCP Python SDK**](https://github.com/modelcontextprotocol/python-sdk) | `mcp` 2.3.0 (2026-10-02); Tier 1, supports the 2026-07-28 spec | Official SDK for building MCP servers and clients | Exposing your Python tools to any agent |
 | [**Strands Agents**](https://github.com/strands-agents) (AWS) | 1.68.0 (2026-11-27). The [Strands changelog](https://strandsagents.com/changelog/) still ends at Python 1.65.0 (checked 2026-11-30) | AWS's open-source, model-driven agent harness SDK with behavioural middleware and sandboxing; deploys to Bedrock AgentCore or anywhere. Apache-2.0. | AWS/Bedrock-centric teams → [AWS](../../platforms/aws/README.md) |
 | [**Google ADK**](https://github.com/google/adk-python) | 2.15.1 (2026-11-24; bug fixes) | Google's Agent Development Kit: agents, tools, sessions, eval CLI and live (voice) runs; works with Gemini and other models. Apache-2.0. | Gemini/Vertex-centric teams, or you want built-in `adk eval` |
-| **OpenAI Agents SDK** | 0.26.0 (2026-11-24; a minor bump, which this SDK uses for breaking changes, so read the release notes before upgrading) | OpenAI's lightweight agents and handoffs SDK. 0.25.0 removed the Runloop sandbox provider. | Mostly OpenAI models, with simple triage/handoff patterns |
+| **OpenAI Agents SDK** | 0.26.1 (2026-11-30; patch fixes: placeholder response IDs kept out of continuation and compaction, streamed Chat Completions keep named function choices). 0.26.0 (2026-11-24) was a minor bump, which this SDK uses for breaking changes, so read its release notes if you are upgrading from 0.25 | OpenAI's lightweight agents and handoffs SDK. 0.25.0 removed the Runloop sandbox provider. | Mostly OpenAI models, with simple triage/handoff patterns |
 | **CrewAI** | — | Role-based multi-agent crews | Prototyping multi-role workflows (check the [evidence on committees](../../architecture/agentic-workflows/README.md#-latest-evidence-what-actually-moves-the-needle) first) |
 
 ## 🆕 Notable changes
@@ -63,4 +63,4 @@ Source: [Developers Digest: Pydantic AI V2 in late 2026](https://www.developersd
 
 Comparison source: [Pydantic AI vs LangGraph, verified 2026-10-18](https://www.developersdigest.tech/agent-frameworks/compare/pydantic-ai-vs-langgraph)
 
-Version numbers confirmed on 2026-11-30 at [PyPI](https://pypi.org/) (release upload dates).
+Version numbers confirmed on 2026-12-01 at [PyPI](https://pypi.org/) (release upload dates).

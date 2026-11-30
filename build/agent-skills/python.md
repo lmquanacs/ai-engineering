@@ -29,7 +29,7 @@ npx skills add langchain-ai/langchain-skills --skill '*' --yes
 Note: third-party marketplaces don't auto-update by default; turn it on in `/plugin` → Marketplaces, or set `"autoUpdate": true` on the `langchain-skills` entry in `~/.claude/settings.json`. The README lists the exact `npx skills remove ...` command for the retired skills.
 Source: [github.com/langchain-ai/langchain-skills](https://github.com/langchain-ai/langchain-skills) · plugin 0.4.2 (2026-11-24), ~281K total installs across 44 skills on [skills.sh](https://skills.sh/langchain-ai/langchain-skills) (2026-11-30) · Added: 2026-11-24
 
-### adk-agent-builder · `google/adk-python` · official Google ADK skill 🆕
+### adk-agent-builder · `google/adk-python` · official Google ADK skill
 Google ships a skill inside the Agent Development Kit repo for building ADK Python agents: LLM agents with tools, graph workflows, conditional routing, fan-out and join, delegation between agents and human-in-the-loop pauses. It splits guidance into reference files and tells the agent to load only the one it needs, and says its APIs were checked against `google-adk` 2.14.0. The other `adk-*` skills in the repo (style, git, PR triage) are for ADK contributors, not users.
 **Why it matters:** ADK's API moves quickly, and a vendor-maintained skill pinned to a stated version is safer than the model's memory.
 ```bash

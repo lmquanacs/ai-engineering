@@ -1,6 +1,6 @@
 # LLM APIs & structured output
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 > The provider API features you write code against: structured outputs, tool calling, streaming, batch and files, and the breaking changes between versions. Model launches live in [LLM news](../../models/news/README.md); prices in [Inference & cost](../../models/cost-and-serving/README.md).
 
@@ -25,6 +25,13 @@ _Last updated: 2026-11-30_
 
 <!-- newest first: new API features, breaking changes, migration guides -->
 
+### Provider SDKs catch up with the 30 Nov shutdowns: Anthropic Python 2.15.0 / TS 1.15.0, OpenAI Python 3.61.0 / Node 7.66.0 · 2026-11-30 🆕
+- **Anthropic** (`anthropic` 2.15.0, `@anthropic-ai/sdk` 1.15.0): the retired Claude Sonnet 4.5 model IDs are removed from the SDKs' model lists, and the docs now say which `speed` value needs the fast-mode beta header. The Python SDK also tightens argument checks in the structured-output helpers and fixes two credential bugs: a 401 now drops the cached token even with `max_retries=0`, and processes that share one login no longer keep refreshing each other's tokens. New Admin API error codes cover unconfirmed API-key requesters and cost-report size limits.
+- **OpenAI** (`openai` 3.61.0 Python, 7.66.0 Node): Evals and saved prompt references are marked deprecated in the SDK types, matching the 2026-11-30 shutdown. The Python SDK now honours a changed module-level base URL for WebSocket connections.
+
+**Why it matters:** after upgrading, type checks flag any code that still names a Sonnet 4.5 ID or calls the Evals or stored-prompt APIs, which is the clean-up list for the 30 Nov changes. Multi-process Python workers that share a Claude login should take 2.15.0 for the token-refresh fix.
+Source: [anthropic-sdk-python CHANGELOG](https://raw.githubusercontent.com/anthropics/anthropic-sdk-python/main/CHANGELOG.md) · [anthropic-sdk-typescript CHANGELOG](https://raw.githubusercontent.com/anthropics/anthropic-sdk-typescript/main/CHANGELOG.md) · [openai-python CHANGELOG](https://raw.githubusercontent.com/openai/openai-python/main/CHANGELOG.md) · [openai-node CHANGELOG](https://raw.githubusercontent.com/openai/openai-node/main/CHANGELOG.md) · Added: 2026-12-01
+
 ### Google: file slicing controls for Gemini 4 (missed earlier) · 2026-11-23 🆕
 With file slicing, a request names the part of an uploaded file the model should load, and only those tokens are billed:
 - **Documents and slides:** `start_page`/`end_page`, a `resolution` (`low`, `medium` or `high`), and `content_layers` (`page_text` or `page_image`).
@@ -45,13 +52,13 @@ Enterprise Frontier Safeguards (EFS) is now in beta on Claude Platform, Claude P
 **Why it matters:** It is the route to ZDR-style data handling for teams that need it. If you enable it, wire up the storage webhooks, because a misconfigured bucket is now something you have to monitor.
 Source: [Claude release notes](https://platform.claude.com/docs/en/release-notes/overview) · [EFS setup guide](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/setup-console) · Added: 2026-11-24
 
-### OpenAI: `/v1/prompts`, Evals API and Agent Builder shut down today, 2026-11-30 🆕
-Announced on 2026-06-03, the shutdown takes effect today. Reusable prompt objects (`/v1/prompts`) and Agent Builder are marked deprecated, and the Evals dashboard, API and graders are listed as read-only. The deprecations page now gives these replacements:
+### OpenAI: `/v1/prompts`, Evals API and Agent Builder shut down 2026-11-30 🆕
+Announced on 2026-06-03, the shutdown took effect on 2026-11-30. Reusable prompt objects (`/v1/prompts`) and Agent Builder are marked deprecated, and the Evals dashboard, API and graders are listed as read-only. The deprecations page now gives these replacements:
 - **Prompts:** move prompt content into your application code (there is a migration guide).
 - **Evals:** Promptfoo. Fine-tuning graders follow the separate fine-tuning timeline.
 - **Agent Builder:** the Agents SDK or ChatGPT Workspace Agents, with a migration guide. ChatKit remains available.
 
-**Why it matters:** code that sends stored prompt IDs or calls the Evals API stops working from today. Grep for stored prompt IDs and Evals API calls. Evals are already read-only, so move eval runs to another tool now. Model retirements on the same page are in [LLM news](../../models/news/README.md#-action-items).
+**Why it matters:** code that sends stored prompt IDs or calls the Evals API stopped working on 2026-11-30. Grep for stored prompt IDs and Evals API calls. Evals are already read-only, so move eval runs to another tool now. Model retirements on the same page are in [LLM news](../../models/news/README.md#-action-items).
 Source: [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations) (checked 2026-11-30) · Added: 2026-11-24 · Updated: 2026-11-30
 
 ### OpenAI: standby mode for GPT-Live WebRTC sessions · 2026-11-19
@@ -96,7 +103,7 @@ Requests that declare the older `computer_20251124` tool now return 400 on every
 **Why it matters:** Computer-use integrations stop working until migrated. → [Voice & multimodal](../voice-and-multimodal/README.md)
 Source: [Claude docs: migrate from computer_20251124](https://platform.claude.com/docs/en/agents-and-tools/tool-use/computer-use-tool#migrate-from-computer-20251124) · Added: 2026-11-20
 
-Library check (PyPI, 2026-11-30): Instructor 1.18.0 (above) is still the latest; Outlines (1.3.3) and BAML (`baml-py` 0.226.3) have no new releases. Changelog check (2026-11-30): no new API-feature entries since the ones above. The newest entries are Anthropic 2026-11-23, OpenAI 2026-11-24 (model news, in [LLM news](../../models/news/README.md)), Google 2026-11-19, xAI 2026-11-19, DeepSeek 2026-11-13 and Mistral 2026-10-30.
+Library check (PyPI, 2026-12-01): Instructor 1.18.0 (above) is still the latest; Outlines (1.3.3) and BAML (`baml-py` 0.226.3) have no new releases. Changelog check (2026-12-01): Anthropic's only new release notes (2026-11-30) are the Sonnet 4.5 retirement and Opus 4.8 fast-mode removal (in [LLM news](../../models/news/README.md)) and Enterprise Analytics and Compliance API additions for the new projects experience. No new API-feature entries from OpenAI (newest 2026-11-24), Google (Gemini API changelog newest 2026-10-30; blog posts above are newer), DeepSeek (2026-11-13) or Mistral (2026-10-30); xAI's release notes could not be checked today.
 
 ## 📚 Reference
 

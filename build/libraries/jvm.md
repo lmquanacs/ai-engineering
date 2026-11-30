@@ -1,6 +1,6 @@
 # Libraries · ☕ JVM (Java / Kotlin / Spring Boot)
 
-← [Back to Libraries](README.md) · _Last updated: 2026-11-30_
+← [Back to Libraries](README.md) · _Last updated: 2026-12-01_
 
 | Library | Latest confirmed | What it is | Pick it when |
 |---|---|---|---|
@@ -10,7 +10,7 @@
 | [**LangChain4j**](https://github.com/langchain4j/langchain4j) | 1.24.1 / 1.24.1-beta34 (2026-11-26); the Tika parser now caps extracted text, see below | Framework-agnostic Java LLM library with integrations for Spring Boot, Quarkus and Micronaut, plus a `langchain4j-agentic` module | Non-Spring stacks (Quarkus/Micronaut) or the widest provider coverage |
 | [**MCP Java SDK**](https://java.sdk.modelcontextprotocol.io/latest/) (`io.modelcontextprotocol.sdk:mcp`) | 2.2.0 (2026-11-13) | Official MCP SDK for Java; one module implements both the stateless 2026-07-28 spec ("modern") and 2025-11-25 and earlier ("legacy") | Plain-Java MCP servers/clients; Spring AI builds its MCP support on it |
 | [**LangGraph4j**](https://github.com/bsorrentino/langgraph4j) | — | Stateful multi-agent graphs inspired by LangGraph; works with LangChain4j and Spring AI, has a Studio UI | Explicit graph control flow on the JVM |
-| [**Google ADK (Java)**](https://github.com/google/adk-java) | — | Google's code-first Agent Development Kit with A2A; Gemini-native, other models via LangChain4j | Gemini/Google Cloud shops |
+| [**Google ADK (Java)**](https://github.com/google/adk-java) | 1.16.0 (2026-11-30): workflow agents gain `CHAT` and `TASK` modes and check node input, output and state against their schemas at run time; dev endpoints now live under `/dev/apps` ([CHANGELOG](https://raw.githubusercontent.com/google/adk-java/main/CHANGELOG.md)) | Google's code-first Agent Development Kit with A2A; Gemini-native, other models via LangChain4j | Gemini/Google Cloud shops |
 | **Quarkus LangChain4j** | — | Red Hat/IBM-maintained Quarkus extension; GraalVM native, Dev UI | Quarkus services |
 
 ## 🆕 Notable changes
@@ -63,4 +63,4 @@ Kotlin-first / multiplatform ──► Koog
 Quarkus / Micronaut ──► LangChain4j (+ LangGraph4j for graphs)
 ```
 
-Version numbers confirmed on 2026-11-30 at [Maven Central](https://repo1.maven.org/maven2/) (artifact publish dates). No new Spring AI, Embabel, Koog, LangChain4j or MCP Java SDK release since the dates above.
+Version numbers confirmed on 2026-12-01 at [Maven Central](https://repo1.maven.org/maven2/) (artifact publish dates). No new Spring AI, Embabel, Koog, LangChain4j or MCP Java SDK release since the dates above.

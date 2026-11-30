@@ -5,6 +5,9 @@ Newest first. Each edition is written by the scheduled research agent at about 9
 <!-- INDEX:START -->
 ## 2026
 
+### December
+
+- [Tue 01 Dec 2026](2026/12/2026-12-01.md): re:Invent pre-wave: Bedrock stateful guardrails, AgentCore harness connections, IAM Credential Broker · Jupyter MCP Server and pluggedin-app CVEs · Gemini 4 Carbon/Argon double today · Agent Studio SSRF redeploy · lookalike superpowers skills on skills.sh · November in review
 ### November
 
 - [Mon 30 Nov 2026](2026/11/2026-11-30.md): OpenAI self-serve fine-tuning cutoff moved up to 2026-12-15 · Sonnet 4.5 retires and Opus 4.8 fast mode removed today · agentdock auth fix in v1.2.0, ContextForge identity leak · Cloudflare Search for Agents · Anthropic's Messages API port to Rust is Learn this week

@@ -1,6 +1,6 @@
 # Open-weight model providers
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 > Where to call GLM, DeepSeek, Kimi, Qwen, MiniMax and MiMo models: the labs' own APIs and coding plans, OpenAI- and Anthropic-compatible base URLs, which third-party hosts serve which model (and at what precision), routers, and how to wire them into AI SDK, Pydantic AI, Spring AI and LangChain4j. Launches and benchmarks are in [LLM news](../news/README.md). Frontier prices and self-hosting are in [Inference, cost & serving](../cost-and-serving/README.md). DeepSeek API feature changes are in [LLM APIs](../../build/llm-apis/README.md). Bedrock availability is in [AWS](../../platforms/aws/README.md).
 
@@ -109,6 +109,6 @@ Source: [Vercel changelog](https://vercel.com/changelog/kimi-k3-1-pro-now-has-mo
 
 ## 📚 Reference
 
-- **Upcoming:** on AI Gateway, Modal's Qwen3.8-2.4T-A95B endpoint is marked "Going away Dec 8, 2026". If you pinned it with `order`/`only`, move to Fireworks or Novita, the other Gateway endpoints for this model as of 2026-11-30. Together serves it directly, not through the Gateway. ([AI Gateway model page](https://vercel.com/ai-gateway/models/qwen3.8-2.4t-a95b/about) · [Gateway endpoints API](https://ai-gateway.vercel.sh/v1/models/alibaba/qwen3.8-2.4t-a95b/endpoints))
+- **Upcoming:** on AI Gateway, Modal's Qwen3.8-2.4T-A95B endpoint is marked "Going away Dec 8, 2026" (the endpoints API gives 2026-12-08 05:05 UTC, re-read 2026-12-01). If you pinned it with `order`/`only`, move to Fireworks or Novita, the other Gateway endpoints for this model as of 2026-12-01. Together serves it directly, not through the Gateway. ([AI Gateway model page](https://vercel.com/ai-gateway/models/qwen3.8-2.4t-a95b/about) · [Gateway endpoints API](https://ai-gateway.vercel.sh/v1/models/alibaba/qwen3.8-2.4t-a95b/endpoints))
 - **Dashboards:** [Artificial Analysis: Fireworks endpoints](https://artificialanalysis.ai/providers/fireworks) · [AI Gateway: Moonshot AI models](https://vercel.com/ai-gateway/models/labs/moonshotai) · [OpenRouter: Z.ai models](https://openrouter.ai/~z-ai)
 - **Self-hosting the same weights** (vLLM, SGLang): [Inference, cost & serving](../cost-and-serving/README.md)

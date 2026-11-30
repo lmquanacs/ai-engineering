@@ -1,6 +1,6 @@
 # Context engineering & memory
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-12-01_
 
 > Deciding what the model sees at each step: compaction, tool-result clearing, memory and caching. Retrieval lives in [RAG & retrieval](../rag-and-retrieval/README.md). Agent quality now depends more on this than on which model you pick.
 
@@ -42,6 +42,11 @@ Source: [Slides](https://docs.google.com/presentation/d/1BVqX1h2DPyIDCEWUSNXSVFI
 ---
 
 ## 🔬 Latest evidence
+
+### Agents recover only about half of what memory holds; plain dense retrieval keeps up · R²-MobileMemory · arXiv 2611.37136 · 2026-11-27 🆕
+The benchmark has 513 tasks set in ten simulated year-long mobile "worlds". Each task separates what the agent stored earlier from the app's current state, so the agent has to decide whether to recall, recheck or combine the two. Across three agents and eight memory backends, memory and on-device search complemented each other: Qwen3.8-Max scored 29.2% without memory, 18.1% without device search, and 56.3% with both. Most backends stored over 90% of the records the tasks needed, yet even on the best backends agents recovered only about half of them. Difficulty grew with the number of records a task needed, not with their age. Simple dense retrieval did as well as costlier LLM-based memory backends *(self-reported)*.
+**Why it matters:** before paying for an LLM-managed memory layer, try plain embedding retrieval over stored records. Spend the effort on multi-record recall instead: test tasks that need several stored facts, and let the agent recheck live state rather than trusting memory alone.
+Source: [arXiv 2611.37136](https://arxiv.org/abs/2611.37136) · Added: 2026-12-01
 
 ### Let the model compact its own context: big gains at tight budgets · NVIDIA · arXiv 2611.34147 · 2026-11-25 🆕
 NVIDIA gave models a context API in its open-source agent harness, so the model decides when and what to compact, and compared that with harness-triggered summarisation on document research and ML-engineering tasks at budgets from 8K to 512K tokens. Models that used the API well scored higher, often with fewer input tokens: GPT 6.1 went from 21% to 56% on OfficeQA Pro v2 at a 32K budget, and Kimi improved while using up to 41% fewer input tokens. Models differed widely in how often and how hard they compacted, and prompt changes shifted the timing. Reusing the KV cache of the unchanged suffix after an edit cut prefill compute by up to 15% per request *(self-reported)*.

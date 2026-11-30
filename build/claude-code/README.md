@@ -1,25 +1,29 @@
 # Claude Code mastery
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 > Tips, tricks and workflows for getting the most out of Claude Code, refreshed every day. Release notes and upgrade warnings stay in [Coding agents & IDEs](../coding-agents/README.md); this page is about *how to use it well*.
 
 ## 💡 Tip of the day
 
-### Pay for speed only while you're waiting on it: `/fast` and `fastModePerSessionOptIn`
-Run `/fast`, press Space to toggle and Enter to confirm, when latency is what's slowing you down (live debugging, rapid iteration). It keeps the same model and runs it faster at a higher per-token price; the docs say up to 2.5× faster *(self-reported)*. A `↯` next to the prompt shows it's on, and running `/fast` again tells you whether it is. On the Anthropic API, fast mode works on Fable 5.2, Opus 5.5, Opus 5 and Opus 4.8; turning it on from another model switches you to Opus 5.5 (v2.1.280+). Turn it on at the **start** of a session: the first time you enable it in a conversation, the whole context is billed at the uncached fast-mode input price, and fast and standard speed keep separate caches, so every switch re-reads the conversation. By default the toggle sticks across sessions. To make every session start at standard speed and opt in each time, add this to any settings file (Team and Enterprise owners can push it through server-managed settings):
+### Watch context and cache warmth without asking: a `statusLine` script
+The status line is a row at the bottom of Claude Code that runs any shell command you configure, pipes it the session's JSON on stdin, and shows whatever it prints. Run `/statusline` with a description and Claude writes the script into `~/.claude/` and updates your settings for you:
+```text
+/statusline show model name and context percentage with a progress bar
+```
+Or add it by hand to `~/.claude/settings.json` (or project settings). This one-liner from the docs shows the model and how full the context window is:
 ```json
 {
-  "fastModePerSessionOptIn": true
+  "statusLine": {
+    "type": "command",
+    "command": "jq -r '\"[\\(.model.display_name)] \\(.context_window.used_percentage // 0)% context\"'"
+  }
 }
 ```
-For one scripted run, pass it in `--settings`. It then applies to that session only and isn't saved as your default (v2.1.205+):
-```bash
-claude -p --settings '{"fastMode": true}' "query"
-```
-Gotchas: **fast mode for Opus 4.8 is removed today (2026-11-30).** If a session is still on Opus 4.8 with fast mode on, the API rejects its requests, so `/model` to Opus 5.5 to keep fast mode, or run `/fast off` to stay on Opus 4.8 at standard speed. On subscription plans, fast mode is paid only from usage credits, even while you have plan usage left (`/usage-credits` opens that setting, or on Team and Enterprise asks your admins), and Team and Enterprise orgs need an Owner to enable it first. It isn't available on Amazon Bedrock, Microsoft Foundry or Claude Platform on AWS. On Google Cloud's Agent Platform it covers only Fable 5.2, in region `global`, `us` or `eu`, and the `fastMode` setting is ignored there. Behind an LLM gateway, the availability check goes straight to `api.anthropic.com`; the docs list the `CLAUDE_CODE_SKIP_FAST_MODE_*` variables for when it fails. `CLAUDE_CODE_DISABLE_FAST_MODE=1` turns fast mode off completely. Fast mode and a lower effort level stack, for the quickest turns on simple tasks.
-**Why it matters:** fast mode is a meter that runs while you're working. Switching it on per session, at the start, keeps the speed where you need it and stops a forgotten toggle from billing every parallel session at fast-mode rates.
-Source: [Fast mode](https://code.claude.com/docs/en/fast-mode) · [Require per-session opt-in](https://code.claude.com/docs/en/fast-mode#require-per-session-opt-in) · [Understand the cost tradeoff](https://code.claude.com/docs/en/fast-mode#understand-the-cost-tradeoff) · Added: 2026-11-30
+Worth adding once the basics work: the `prompt_cache` object (v2.1.251+) gives `warm`, `expires_at` and `hit_ratio`, and `last_miss_cause` (v2.1.260+) names why the cache was last rebuilt, such as `tools_changed` or `ttl_expired_5m`. `effort.level` shows the session's effort setting. Output can be several lines, with ANSI colours and OSC 8 links. Claude Code passes the terminal width in `COLUMNS`; keep each line at least 4 columns narrower so it isn't cut off.
+Gotchas: the script runs after each assistant message, after `/compact`, on permission-mode changes and on a 300 ms debounce, and a new update cancels a script that is still running, so cache slow calls such as `git status` (the docs have a caching example). Set `refreshInterval` (seconds, minimum 1) if you show a clock or anything that changes while the session sits idle. It stays blank until you accept the workspace trust dialog, because it runs a shell command like a hook; `disableAllHooks: true` outside managed settings leaves only a managed `statusLine` running, and under managed `allowManagedHooksOnly` only a managed `statusLine` runs. Fields can be `null` before the first response, so use fallbacks like `// 0`. The status line runs locally and doesn't use API tokens. Test a script with mock input: `echo '{"model":{"display_name":"Opus"},"workspace":{"current_dir":"/home/user/project"},"context_window":{"used_percentage":25},"session_id":"test-session-abc"}' | ./statusline.sh`.
+**Why it matters:** you see the context filling up and the cache going cold before they cost you, so you know when to `/compact`, `/clear` or reply before the cache expires, without running `/context` or `/usage` every few turns.
+Source: [Customize your status line](https://code.claude.com/docs/en/statusline) · [Available data](https://code.claude.com/docs/en/statusline#available-data) · [Prompt cache fields](https://code.claude.com/docs/en/statusline#prompt-cache-fields) · Added: 2026-12-01
 
 ---
 
@@ -96,6 +100,21 @@ Source: [Best practices: start runs on a schedule or an event](https://code.clau
 ## 🗞️ Latest tips
 
 <!-- newest first: new workflows, tips from official docs and Anthropic posts, proven practitioner techniques. Each previous "Tip of the day" moves here. -->
+
+### Pay for speed only while you're waiting on it: `/fast` and `fastModePerSessionOptIn` 🆕
+Run `/fast`, press Space to toggle and Enter to confirm, when latency is what's slowing you down (live debugging, rapid iteration). It keeps the same model and runs it faster at a higher per-token price; the docs say up to 2.5× faster *(self-reported)*. A `↯` next to the prompt shows it's on, and running `/fast` again tells you whether it is. On the Anthropic API, fast mode works on Fable 5.2, Opus 5.5, Opus 5 and Opus 4.8; turning it on from another model switches you to Opus 5.5 (v2.1.280+). Turn it on at the **start** of a session: the first time you enable it in a conversation, the whole context is billed at the uncached fast-mode input price, and fast and standard speed keep separate caches, so every switch re-reads the conversation. By default the toggle sticks across sessions. To make every session start at standard speed and opt in each time, add this to any settings file (Team and Enterprise owners can push it through server-managed settings):
+```json
+{
+  "fastModePerSessionOptIn": true
+}
+```
+For one scripted run, pass it in `--settings`. It then applies to that session only and isn't saved as your default (v2.1.205+):
+```bash
+claude -p --settings '{"fastMode": true}' "query"
+```
+Gotchas: **fast mode for Opus 4.8 was removed on 2026-11-30.** If a session is still on Opus 4.8 with fast mode on, the API rejects its requests, so `/model` to Opus 5.5 to keep fast mode, or run `/fast off` to stay on Opus 4.8 at standard speed. On subscription plans, fast mode is paid only from usage credits, even while you have plan usage left (`/usage-credits` opens that setting, or on Team and Enterprise asks your admins), and Team and Enterprise orgs need an Owner to enable it first. It isn't available on Amazon Bedrock, Microsoft Foundry or Claude Platform on AWS. On Google Cloud's Agent Platform it covers only Fable 5.2, in region `global`, `us` or `eu`, and the `fastMode` setting is ignored there. Behind an LLM gateway, the availability check goes straight to `api.anthropic.com`; the docs list the `CLAUDE_CODE_SKIP_FAST_MODE_*` variables for when it fails. `CLAUDE_CODE_DISABLE_FAST_MODE=1` turns fast mode off completely. Fast mode and a lower effort level stack, for the quickest turns on simple tasks.
+**Why it matters:** fast mode is a meter that runs while you're working. Switching it on per session, at the start, keeps the speed where you need it and stops a forgotten toggle from billing every parallel session at fast-mode rates.
+Source: [Fast mode](https://code.claude.com/docs/en/fast-mode) · [Require per-session opt-in](https://code.claude.com/docs/en/fast-mode#require-per-session-opt-in) · [Understand the cost tradeoff](https://code.claude.com/docs/en/fast-mode#understand-the-cost-tradeoff) · Added: 2026-11-30
 
 ### Free up context without losing your opening instructions: `/rewind` → Summarize from here 🆕
 When a debugging detour has filled the context, run `/rewind` (alias `/undo`), or press `Esc` twice with an empty prompt, and pick the prompt where the detour started. **Summarize from here** compresses everything from that point on, and **Summarize up to here** compresses everything before it and keeps later messages as they are. To steer the summary, highlight the option with the arrow keys and type into the **add context (optional)** row, for example "keep the failing test names and the root cause", then press `Enter`. Pressing the option's number key summarizes straight away, without instructions. The docs call it "like a targeted `/compact`".

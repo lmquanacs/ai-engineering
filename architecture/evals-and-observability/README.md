@@ -1,6 +1,6 @@
 # Evals & observability
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 > You can't improve an agent you can't see. This page covers tracing, evals, benchmarks and the standards underneath them.
 
@@ -39,6 +39,17 @@ SWE-bench scores also carry test noise: a 2026-11-24 study flags 23% of Verified
 
 ## 📰 Recent releases & results
 
+### Datadog AI Control Plane: agent-observability insights and AI Guard GA, AI Gateway in limited availability · 2026-11-30 🆕
+Datadog grouped its agent tooling as an "AI Control Plane".
+- **Insights for Agent Observability** is GA. It analyses production agent traffic, recommends fixes in priority order, and supports offline and online validation.
+- **AI Guard** is GA, after a preview at DASH. It evaluates agent activity in context, enforces policies, and blocks unsafe actions inline at runtime.
+- **AI Costs** in Cloud Cost Management is GA. It attributes AI spend to teams and projects.
+- **AI Gateway** is in limited availability: a Datadog-hosted gateway for model access, routing and spend controls across more than ten providers.
+- Bits AI can now investigate and fix incidents on its own, and coding agents can reach it through the Datadog MCP Server.
+Datadog says an average investigation now costs about a tenth of what it did at launch *(self-reported)*. Pricing isn't in the announcement.
+**Why it matters:** if your services already report to Datadog, you can now trace agents, block unsafe actions and attribute model costs in the same product, without adding a separate LLM observability tool. Inline blocking is a probabilistic check, so keep deterministic permissions as well. → [AI security](../security/README.md)
+Source: [Datadog press release](https://www.globenewswire.com/news-release/2026/11/30/3412317/0/en/datadog-makes-operations-fully-autonomous-with-new-bits-ai-capabilities-and-ai-control-plane.html) · Added: 2026-12-01
+
 ### OTel GenAI semantic conventions v0.1.0: first standalone release, many renames · tagged 2026-11-21 🆕
 This is the first release from the new `semantic-conventions-genai` repository, and it depends on core semantic conventions v1.45.0. Breaking changes include:
 - `gen_ai.client.token.usage` is replaced by per-operation input and output token histograms.
@@ -56,7 +67,12 @@ Source: [CHANGELOG v0.1.0](https://raw.githubusercontent.com/open-telemetry/sema
 ### Langfuse AI Gateway guardrails; numeric metadata filters · 2026-11-26 → 11-27 🆕
 The Langfuse AI Gateway can now block, redact or log PII, secrets, prompt injection and custom patterns in requests and responses. It can also call an existing Amazon Bedrock guardrail. Rules can apply to the whole organization or to specific users and API keys. Redaction happens before full trace capture, so redacted text never reaches the stored trace. Separately, on Langfuse v4 you can filter observations by numeric metadata (for example `metadata.latency_ms:>200`) in the table, dashboards, alerts, the v2 observations API and the MCP server.
 **Why it matters:** if you already route traffic through the Langfuse gateway, redacting there keeps secrets and PII out of both the provider and your trace store. → [AI security](../security/README.md)
-Source: [Langfuse: AI Gateway guardrails](https://langfuse.com/changelog/2026-11-27-ai-gateway-guardrails) · [Numeric metadata filters](https://langfuse.com/changelog/2026-11-26-numeric-metadata-filters) · Added: 2026-11-28
+**Update 2026-12-01:** three more guardrail options landed on 11-30:
+- OpenAI Moderation and Lakera Guard as external providers. Lakera screens for prompt attacks, harmful content, PII and malicious links using your Lakera project policy.
+- Yes/no checks backed by a decision model, each with its own probability threshold, on existing OpenAI or Vercel AI Gateway connections.
+- Bedrock connections and guardrails that use an IAM role instead of an API key.
+Langfuse v4 can also chart and alert on **billable units**: traces, observations, scores and Topics summaries counted at ingestion, so deleting data doesn't lower them.
+Source: [Langfuse: AI Gateway guardrails](https://langfuse.com/changelog/2026-11-27-ai-gateway-guardrails) · [Numeric metadata filters](https://langfuse.com/changelog/2026-11-26-numeric-metadata-filters) · [OpenAI Moderation and Lakera Guard](https://langfuse.com/changelog/2026-11-30-ai-gateway-openai-moderation-lakera-guard) · [Decision-model guardrails](https://langfuse.com/changelog/2026-11-30-ai-gateway-decision-model-guardrails) · [Bedrock IAM role](https://langfuse.com/changelog/2026-11-30-ai-gateway-bedrock-iam-role) · [Billable units](https://langfuse.com/changelog/2026-11-30-billable-units-dashboards-alerts) · Added: 2026-11-28 · Updated: 2026-12-01
 
 ### Run 20% of your agent benchmark, chosen without running the agent · arXiv 2611.34617 · 2026-11-25 🆕
 A study of 14 black-box test-selection strategies across ten agent benchmarks. For estimating success rate, classic regression-testing methods worked best: for GPT 5.2 Codex on SWE-bench Verified, Category Partition picked 100 of 500 tasks, cut cost from $225 to $47 and estimated the success rate within 0.8 points. For finding failures early, LLM-as-judge selection worked best: 53.0% of its picked tasks exposed a failure, against 27.4% for random picks. No strategy won both goals.

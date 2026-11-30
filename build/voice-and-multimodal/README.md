@@ -81,12 +81,12 @@ Sources: [Pipecat CHANGELOG](https://raw.githubusercontent.com/pipecat-ai/pipeca
 **Why it matters:** a dictation feature that says "make that a bulleted list" no longer needs a separate LLM call after transcription.
 Source: [Gemini API changelog](https://ai.google.dev/gemini-api/docs/changelog) · [Audio transcription: voice editing](https://ai.google.dev/gemini-api/docs/transcribe#voice-editing) · Added: 2026-11-30
 
-### Deepgram: pay per request through AWS Marketplace with x402 · 2026-11-20 🆕
+### Deepgram: pay per request through AWS Marketplace with x402 · 2026-11-20
 Agents can now buy Deepgram Nova-3 speech-to-text, Flux TTS and Aura-2 text-to-speech per request through AWS Marketplace, paying over x402 with no Deepgram API key; charges land on the AWS account. In the same week Nova-3 gained 36 new monolingual languages (2026-11-16) and improved models for German and Hindi (2026-11-17), and improved models for 15 more languages on 2026-11-12.
 **Why it matters:** An agent can use speech services without you issuing and storing another vendor key, which suits AgentCore's new agentic payments ([AWS](../../platforms/aws/README.md)). Set spending limits first. If you use the Deepgram CLI's MCP server, note that `dg mcp` dropped the SSE transport in CLI 0.4.1.
 Source: [Deepgram changelog](https://developers.deepgram.com/changelog) · Added: 2026-11-23
 
-### browser-use 1.0: rewritten engine, cloud browser by default · 1.0.7 on 2026-11-21 🆕
+### browser-use 1.0: rewritten engine, cloud browser by default · 1.0.7 on 2026-11-21
 The open-source browser-agent library reached 1.0 on 2026-11-10 and has shipped point releases since (1.0.7 on 2026-11-21). Per the PyPI docs, `Browser()` now starts a Browser Use **Cloud** browser by default and the default model is `bu-4.0` on the Browser Use gateway, both using one `BROWSER_USE_API_KEY`. A local browser is `Browser('chromium')`. Requires Python 3.11+.
 **Why it matters:** An unpinned `pip install browser-use` now moves you from 0.x to 1.0, and with default settings, pages and prompts go to Browser Use's cloud. Pin the version, pass an explicit local browser and LLM if data must stay with you, and read the project's MIGRATING.md before upgrading.
 ```bash
@@ -94,12 +94,12 @@ pip install 'browser-use==1.0.7'
 ```
 Source: [PyPI: browser-use](https://pypi.org/project/browser-use/) · 1.0.0 released 2026-11-10; 1.0.9 is the latest on PyPI (2026-11-26, notes not reviewed; checked 2026-11-30) · Added: 2026-11-23
 
-### ElevenLabs: cheaper Scribe pricing, agent timeouts and LLM fallbacks · 2026-11-16/17 🆕
+### ElevenLabs: cheaper Scribe pricing, agent timeouts and LLM fallbacks · 2026-11-16/17
 Speech to Text now costs $0.20 per hour of audio for batch and $0.22 per hour for realtime, for every Scribe model on self-serve and Business plans (Enterprise unchanged). That includes Scribe v3 (`scribe_v3`) and Scribe v3 Live (`scribe_v3_live`), released 2026-11-09. Also: the ElevenAgents API enforces request timeouts from 2026-11-26, the GPT-4.1/4o agent LLMs move to `gpt-6-luna` on a schedule, and stream-input WebSockets now close with 1008 `model_not_found` for an unknown `model_id` (previously 1011).
 **Why it matters:** Re-run your STT cost comparison. Agents must handle 504s, and any client that checks WebSocket close codes needs updating. Dates are in the action items above.
 Source: [ElevenLabs changelog, 2026-11-17](https://elevenlabs.io/docs/changelog/2026/11/17) · [Changelog](https://elevenlabs.io/docs/changelog) · Added: 2026-11-23
 
-### Pipecat 1.16.0 and LiveKit Agents 1.8.13: framework upgrades · 2026-11-12 / 2026-11-18 🆕
+### Pipecat 1.16.0 and LiveKit Agents 1.8.13: framework upgrades · 2026-11-12 / 2026-11-18
 **Pipecat 1.16.0** (2026-11-12) has several breaking changes. A function call that returns `""`, `{}` or `False` now triggers an LLM reply (return `None` to finish silently). Diarization moves from `user_id` to `frame.speaker`. `resampy`, `soxr` and `audioop-lts` are no longer core dependencies. `SonioxSTTService` defaults to `stt-rt-v6`. New: Zoom AI realtime speech-to-speech, HeyGen TTS, Rime STT, and `EvalRubric` for judging conversations. **LiveKit Agents** reached 1.8.13 on 2026-11-18, alongside a 2.0.0b2 pre-release; its docs cover OpenAI GPT-Live with backend delegation through the OpenAI plugin or LiveKit Inference.
 **Why it matters:** Check tool handlers that return empty values before upgrading Pipecat, because they will now make the bot speak. Treat LiveKit 2.0 as a beta to test, not to deploy. GPT-Live API changes: [LLM APIs](../llm-apis/README.md).
 ```bash

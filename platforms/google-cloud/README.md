@@ -1,6 +1,6 @@
 # Google Cloud for AI engineering
 
-_Last updated: 2026-11-29_
+_Last updated: 2026-12-01_
 
 > What matters on Google Cloud if you build AI systems: **Gemini Enterprise Agent Platform** (formerly Vertex AI), with model availability and retirements, Model Garden's third-party and open models, Agent Runtime (formerly Agent Engine), sessions and Memory Bank, plus the Agent Development Kit (ADK), Google Cloud MCP servers and Spring AI on Google Cloud. New Gemini models are covered in [LLM news](../../models/news/README.md), Gemini Developer API features in [LLM APIs](../../build/llm-apis/README.md), and Gemini CLI and Antigravity in [Coding agents](../../build/coding-agents/README.md).
 
@@ -8,16 +8,16 @@ _Last updated: 2026-11-29_
 
 | When | What | Do this |
 |---|---|---|
-| **2026-12-01** | Gemini 4 Carbon and Argon prices double when introductory pricing ends | Re-budget December. Details are on [Inference, cost & serving](../../models/cost-and-serving/README.md). |
+| **2026-12-01 (today)** | Gemini 4 Carbon and Argon prices double when introductory pricing ends: global endpoint $4 input / $0.20 cached / $20 output per 1M tokens (non-global $4.40 / $0.22 / $22) | Re-budget December, and move batch-like jobs to the Deferred tier (global endpoint only). Details are on [Inference, cost & serving](../../models/cost-and-serving/README.md). ([pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing)) |
 | **2026-12-13** | `gemini-live-2.5-flash-native-audio` retires on the platform | Move live voice agents to `gemini-3.8-live`. See [Voice & multimodal](../../build/voice-and-multimodal/README.md). ([model versions](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions)) |
 | **2027-01-12** | Cache writes start being billed for Gemini 4 Hydrogen and later models | Check how often you write to the context cache. ([release notes, 2026-11-18](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes)) |
-| **2027-01-28** | `gemini-3.7-flash` retires | Pin `gemini-3.8-flash` and re-run your evals. ([model versions](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions)) |
+| **2027-01-28** | `gemini-3.7-flash` and `gemini-3.6-flash` retire; the listed replacement for both is `gemini-4-hydrogen` | Move to `gemini-4-hydrogen` (or another current model) and re-run your evals. ([model versions](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions)) |
 | **2027-02-01** | Google Workspace enforcement starts: AI agents calling Workspace REST APIs directly are held to Standard-tier quotas whatever tier the project pays for | Move agents that touch Gmail, Drive, Calendar and other Workspace data to the Workspace MCP servers or CLI (see Latest). ([usage model](https://developers.google.com/workspace/tools-safety)) |
 | **2027-03-15** | `gemini-2.5-flash-image` retires | Move to `gemini-3.1-flash-lite-image`, the recommended upgrade. ([model versions](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions)) |
 | **2027-04-01** | Scaled-tier billing for Workspace APIs begins; Gmail, Calendar and Drive MCP usage on that tier is billed from the first request | Estimate request volume before opting a project into the Scaled tier. ([usage model](https://developers.google.com/workspace/tools-safety)) |
 | **2027-04-01** | `text-embedding-005`, `text-embedding-004`, `text-multilingual-embedding-002` and `multimodalembedding@001` retire. The table names no replacement | Vectors from different models don't mix, so plan a full re-embed and reindex of affected vector stores. ([model versions](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions)) |
 
-Retirement dates come from the model versions page (last updated 2026-11-19). It also lists `veo-3.1-*`, `gemini-3.1-flash-lite`, `gemini-3.5-flash` and several image models as retiring "on or after" dates from May to June 2027.
+Retirement dates come from the model versions page (re-checked 2026-12-01; the page shows 2026-11-30). It also lists `veo-3.1-*`, `gemini-3.1-flash-lite`, `gemini-3.5-flash` and several image models as retiring "on or after" dates from May to June 2027.
 
 ---
 
@@ -56,6 +56,11 @@ Sources: [MCP overview](https://docs.cloud.google.com/mcp/overview) · [Supporte
 ## 🗞️ Latest
 
 <!-- newest first -->
+
+### Agent Studio web apps: SSRF fix needs a redeploy · 2026-11-30 🆕
+Google fixed a server-side request forgery (SSRF) and confused-deputy flaw in the `/api-proxy` endpoint that Agent Studio's App Builder generates for web apps. Apps generated before 2026-09-02 keep the vulnerable proxy until you regenerate and redeploy them: open the prompt in Agent Studio and click **Update app**.
+**Why it matters:** The fix doesn't reach apps that are already deployed. A bug like this usually lets a caller make the proxy send requests with the app's own access. If you published an Agent Studio prompt as a web app before September, redeploy it now and check which of those apps are public. More: [AI security](../../architecture/security/README.md).
+Source: [Agent Platform release notes, 2026-11-30](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes) · Added: 2026-12-01
 
 ### Gemini 4 Neon on Agent Platform: endpoints, limits and a `thinking_budget` 400 · GA 2026-11-18 → 11-23 (missed earlier) 🆕
 `gemini-4-neon` is GA on the global endpoint and the `us` and `eu` multi-regions. You can call it through GenerateContent, the Interactions API and the OpenAI-compatible Chat Completions API. It has a 1,048,576-token unified input and output limit. One foreground segment returns up to 65,536 tokens, and `continuation_token` extends longer decodes. Thinking levels are LOW, MEDIUM, HIGH (the default) and XHIGH. Implicit caching applies to prefixes of 4,096 tokens or more, and explicit context caching isn't supported. A cyber variant, `gemini-4-neon-cyber-permissive`, is GA (11-23) only for defensive security work approved through the Fairwind Program allowlist. Its Provisioned Throughput is 345 tokens/s per GSU, with a 1-GSU minimum. CodeMender (Preview) can now use `--model gemini-4-neon` or `gemini-4-hydrogen`. Its v0.23.0 also fixes `cm find --diff` exiting 0 when scan jobs failed.

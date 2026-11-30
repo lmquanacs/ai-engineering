@@ -1,6 +1,6 @@
 # Agentic workflows: patterns and breakthroughs
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-12-01_
 
 > How to structure agent systems, and what the evidence says actually works. Patterns are stable; the "latest evidence" section changes fastest.
 
@@ -23,6 +23,16 @@ Production guardrails that apply to every pattern: an iteration cap, deadlock de
 ---
 
 ## 🔬 Latest evidence: what actually moves the needle
+
+### End-user harnesses match a bare loop on average, and agents don't ask the user · MultiVerse · arXiv 2611.37957 · 2026-11-27 🆕
+MultiVerse is a delegation benchmark: 35 simulated real-world services with 809 tools in a self-contained sandbox. Tasks come with behavioural instructions and a reluctant simulated user who holds missing information. The authors ran nine proprietary and three open-weight models under one bare loop and four end-user harnesses (including Hermes and OpenClaw). The best model–harness pair reached 70.0% mean success, and the best open-weight result was 52.4%. No harness was best across the board, and on average the end-user harnesses scored almost the same as the bare loop, though particular combinations gained or lost a lot. In the multi-turn setting, 29.5% of attempts ended without the agent asking the user for information the task needed *(self-reported)*.
+**Why it matters:** this adds to ShellBench and FrontierHarness below: test model and harness together on your own tasks rather than assuming a heavier harness helps. Also add eval cases where the agent has to ask the user for a missing detail, because many agents won't.
+Source: [arXiv 2611.37957](https://arxiv.org/abs/2611.37957) · Added: 2026-12-01
+
+### Give self-editing skills a regression suite · Self-Regression-Test · arXiv 2611.36802 · 2026-11-27 🆕
+Agents that rewrite their own reusable skills can silently break behaviour that other tasks rely on. SRT turns past trajectories into a versioned test suite for each skill: outcome, trace and negative checks, with severity labels and a five-vote LLM judge for semantic outcomes. Each proposed edit is checked against the suite and then committed, repaired within a bound, or rolled back. Across four skill-evolution methods and three benchmarks it kept 8.3–11.4 more points of previously learned accuracy, at a 0.8–1.5 point cost in adaptation and about 14% overhead. Keeping tests persistent beat regenerating them *(self-reported)*. The contract only covers inputs its checks cover.
+**Why it matters:** if agents edit your `SKILL.md` files or prompt libraries, or you let them write lessons into `CLAUDE.md`, gate those edits on tests built from past successful runs, the same way you gate code changes.
+Source: [arXiv 2611.36802](https://arxiv.org/abs/2611.36802) · Added: 2026-12-01
 
 ### Parallel subagents for coding: +1–5 points at up to 3.8× the cost · arXiv 2611.33893 · 2026-11-25 🆕
 The study compares one coding agent with a main agent that delegates to parallel subagents, on whole-repository builds from NL2Repo and ProgramBench, at equal time and equal cost. On randomly drawn tasks, subagents raised hidden-test pass rates by only about 1–5 points at up to 3.8× the cost. The bigger gains on hard tasks came from three things a single agent can often get more cheaply. With GPT-5.6 Sol, one sentence telling a single agent to probe the reference program first recovered most of the gain at a fraction of the cost. A single agent that periodically restarted with an empty conversation progressed faster early on than one that kept resuming. Multi-agent runs did produce more modular code. A smaller replication with Opus 5.5 on Claude Code showed similar patterns *(self-reported)*. Code and data: `cogito233/subagent-study`.

@@ -1,6 +1,6 @@
 # RAG & retrieval
 
-_Last updated: 2026-11-28_
+_Last updated: 2026-12-01_
 
 > Getting the right facts from your own data into the model: chunking, search, reranking and the models and databases behind them. For what happens to context once it's in the window, see [Context engineering & memory](../context-and-memory/README.md).
 
@@ -25,6 +25,11 @@ _Last updated: 2026-11-28_
 ## 🗞️ Latest
 
 <!-- newest first: retrieval patterns with evidence, vector DB releases, RAG eval methods -->
+
+### Listwise LLM reranking can collapse on long candidate lists · arXiv 2611.37664 · 2026-11-27 🆕
+A reproducibility study across 14 datasets (TREC DL, BEIR and the reasoning-heavy BRIGHT) compared Jev, a non-generative "decision model" that returns calibrated probabilities, with neural rerankers and generative LLMs. The authors re-implemented the standard prompting styles: pointwise yes/no, pointwise graded, and listwise "pick the relevant ones". Pointwise graded scoring with Jev matched GPT-4o-mini at up to 28× the speed and 80% lower cost. Listwise selection "fails catastrophically" on datasets with long-tail passage distributions, for Jev and for generative LLMs alike *(self-reported)*. Code, prompts and run files are released (`alirezamirrokni/JevRerank`).
+**Why it matters:** if you rerank by asking an LLM to choose from a long list, test pointwise graded scoring on the same candidates, especially for corpora where many passages are only slightly relevant. It is also the style that cheaper probability-returning models can serve.
+Source: [arXiv 2611.37664](https://arxiv.org/abs/2611.37664) · Added: 2026-12-01
 
 ### weaviate-client 4.25.0: Weaviate 1.41 support, with breaking removals · 2026-11-26 🆕
 The Python client release for Weaviate 1.41 adds `rescore_factor` for PQ, BQ, SQ and RQ quantizers (and `rescore_limit` for PQ), rerankers that score objects by the probability they satisfy the query (`Configure.Reranker.typesafeai()` and `.openai()`), expiring DB users, and a previewable replica scale plan. It also breaks things. It drops Python 3.10 and servers older than 1.32 (connecting raises `WeaviateStartUpError` even with `skip_init_checks=True`). The legacy GraphQL aggregation path and the `weaviate.gql` module are gone, so aggregations always use gRPC. The deprecated PaLM vectorizer helpers are removed too.
@@ -56,7 +61,7 @@ The `hybrid` query gains a fusion mode: normalisation and combination are set in
 **Why it matters:** Hybrid weights become a per-request knob you can tune and A/B, and template-based agentic search bounds what an LLM-written query can do.
 Source: [OpenSearch blog: Explore OpenSearch 3.10](https://opensearch.org/blog/explore-opensearch-3-10/) · Added: 2026-11-20
 
-Also checked (no notes worth an entry): Qdrant 1.20.1/1.20.2 patch images, Weaviate 1.40.6, Milvus v3.0.5 (2026-10-30); pgvector 0.8.7 is still the latest (2026-10-01) and now has `pg19` images. **Milvus v3.0.7:** images appeared on Docker Hub on 2026-11-27, but the [release notes](https://milvus.io/docs/release_notes.md) still stop at v3.0.5, so wait for them. **Weaviate 1.41.0:** a `1.41.0` image (also tagged `latest`) appeared on Docker Hub on 2026-11-23. As of 2026-11-28 the [docs' release table](https://docs.weaviate.io/weaviate/release-notes) lists v1.41.0 (2026-11-23) as the latest release, still with no highlights, so wait for the release notes before upgrading the server. The Python client for it is out (entry above). The RC lists namespaces with RF=3, a lower-memory HNSW node format, semi-automatic shard rebalancing (preview) and reranking with decision models.
+Also checked (no notes worth an entry): Qdrant 1.20.1/1.20.2 patch images, Weaviate 1.40.6, Milvus v3.0.5 (2026-10-30); pgvector 0.8.7 is still the latest (2026-10-01) and now has `pg19` images. **Milvus v3.0.7:** images appeared on Docker Hub on 2026-11-27, but the [release notes](https://milvus.io/docs/release_notes.md) still stop at v3.0.5, so wait for them. **Weaviate 1.41.0:** a `1.41.0` image (also tagged `latest`) appeared on Docker Hub on 2026-11-23. As of 2026-11-28 the [docs' release table](https://docs.weaviate.io/weaviate/release-notes) lists v1.41.0 (2026-11-23) as the latest release, still with no highlights, so wait for the release notes before upgrading the server. The Python client for it is out (entry above). On 2026-12-01 the release table still lists v1.41.0 as the latest release, with no highlights. `weaviate-client` 4.25.1 (2026-11-30) only adds a companion `weaviate-client-web` package that runs the async client in the browser under Pyodide. pymilvus 3.0.4 came out on 2026-11-30, but Milvus's release notes still stop at v3.0.5. The RC lists namespaces with RF=3, a lower-memory HNSW node format, semi-automatic shard rebalancing (preview) and reranking with decision models.
 
 **On AWS:** Amazon Textract Insights (GA 2026-11-20) extracts schema-defined fields from mixed document packets with a confidence score and page/bounding-box grounding per value. → [AWS](../../platforms/aws/README.md)
 

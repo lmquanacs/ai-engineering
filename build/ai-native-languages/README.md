@@ -6,7 +6,7 @@ _Last updated: 2026-11-23_
 
 ## 🧪 Languages
 
-### Jac · Jaseci Labs / University of Michigan · Python superset with `by llm()` 🆕
+### Jac · Jaseci Labs / University of Michigan · Python superset with `by llm()`
 A Python-superset language whose runtime (Jaseci) treats LLM calls, agent routing and graph-shaped workflow state as language features. You write a typed function body as `by llm()`, and you let the model choose where a "walker" goes next with `visit ... by llm()`, so the compiler and runtime can see the agent's control flow instead of it being hidden inside an SDK. A new paper (arXiv 2611.21298, 2026-11-16) reports 1.8× to 8.7× less AI-integration code than the OpenAI SDK across five benchmarks, with comparable task quality *(self-reported)*. MIT-licensed. Unlike most languages on this page, it is installable from PyPI.
 ```bash
 pip install jaclang

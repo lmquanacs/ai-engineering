@@ -1,6 +1,6 @@
 # AI security for builders
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 > Prompt injection, supply-chain risk from skills and MCP servers, and agent permissions: the practical side.
 
@@ -27,6 +27,40 @@ Source: [Simon Willison on Meta's Rule of Two](https://simonwillison.net/2025/no
 - [ ] Agent CLIs are kept current: security fixes ship weekly (see below).
 
 ## 🚨 Recent items
+
+### Jupyter MCP Server trusts the Host header, pluggedin-app runs shell at install time, vLLM fix only in an RC · published 2026-11-29 → 11-30 🆕
+- **Jupyter MCP Server** < 2.1.3 (CVE-2026-137189, CVSS 4.0 9.3): the guard on `/api/connect`, `/api/stop` and `/api/healthz` checked the hostname from the client's `Host` header instead of the real peer address, so a remote caller could claim to be `localhost`. The server listens on all interfaces by default. In `--insecure-mcp-noauth` mode that lets anyone swap the Jupyter backend it drives; with `--mcp-token` only the health route is exposed. PyPI `jupyter-mcp-server` is at 2.2.6, so upgrade.
+- **pluggedin-app** < 4.0.0 (CVE-2026-137186, CVSS 4.0 8.7), a self-hosted web UI for managing MCP servers: any signed-in user adding a STDIO server could hide shell metacharacters in the arguments it reads a package name from, and the `pnpm`/`uv` install step ran them **before** the bubblewrap or firejail sandbox applied. That means code execution on the host and possibly other tenants' data. Fixed in 4.0.0.
+- **Breeze** < 0.115.0 (CVE-2026-137180, CVSS 3.1 9.9), an open-source RMM platform with an AI operator: script `{{param}}` values were pasted into bash, PowerShell, Python or cmd unescaped, so someone allowed only to run scripts, or the AI `run_script` tool, could run their own code. Fixed in 0.115.0.
+- **vLLM up to 0.34.0** (CVE-2026-139818, CVSS 4.0 5.3): a client-supplied multimodal `uuid` is trusted when vLLM computes the multimodal hashes in `ProcessorInputs.get_mm_hashes`, which NVD classes as insufficient verification of data authenticity. The fix is only in **0.34.1rc0**, and PyPI's latest stable is still 0.34.0 (2026-11-16). On a shared multimodal endpoint, don't pass client `uuid` values through until a stable release ships.
+- **MCP servers, smaller:**
+  - `@zereight/mcp-gitlab` 2.2.5 to < 2.3.7: `gitlab_api_request` skipped the `allowedProjectIds` check for group, user and instance API paths (CVE-2026-137187).
+  - PinePaper MCP < 1.6.22: import tools fetch internal and loopback URLs, including URLs embedded in imported SVGs (CVE-2026-137188).
+  - PowerShell MCP < 0.5.3: `winrm_exec` put the WinRM password on the child process command line (CVE-2026-137184).
+  - mcp-server-kubernetes < 4.0.8: SSE transport open to DNS rebinding (CVE-2026-102735). The 4.2.0 upgrade from the 11-22 entry covers it, and npm `latest` is 4.2.3.
+  - J.P. Morgan's Documentation-Search MCP server: SSRF in `related()`, fixed only in a commit (CVE-2026-139902, low).
+- **Around agents:**
+  - Code Graph RAG ≤ 0.0.844: its shell tool checked only the base command, so allow-listed `xargs` or a Python one-liner could run anything, without approval in `--yolo` mode (CVE-2026-137185). Fixed in 0.0.845.
+  - `languagemodels` 1.0.0 renders a model repo's `chat_template` in unsandboxed Jinja, so loading a malicious Hugging Face model runs code (CVE-2026-139989). NVD points to the 1.0.1 release on PyPI as the fix.
+  - agent-zero ≤ 2.16 has missing authentication in its API middleware (CVE-2026-138389). NVD says the fix PR is still awaiting merge.
+- **Google Agent Studio web apps** generated before 2026-09-02 have an SSRF in `/api-proxy` (CVE-2026-93329, CVSS 4.0 8.7). You have to regenerate and redeploy them; see [Google Cloud](../../platforms/google-cloud/README.md).
+- **Still open on 2026-12-01:**
+  - LiteLLM MCP stdio and DBHub 0-days. ZDI's pages haven't changed since 11-24, and NVD now marks the DBHub record "Deferred". DBHub's npm `latest` is still 2.1.0.
+  - litellm 1.111.1 is current. The 1.111.0 stable notes (11-25) list hardening but nothing on stdio: client-supplied `vertex_location`/`vertex_project` are rejected unless an admin opts in, SSO email fallback links only an exact verified email, and the Docker image runs as non-root.
+  - Octop: PyPI stable is still 1.0.2, and the fix is still only in 1.0.3b8.
+**Why it matters:** two failures again. Jupyter MCP's localhost check read the `Host` header, which the caller controls. pluggedin-app's sandbox started only after an install step that already ran attacker text through a shell. Check the transport peer address, not headers. Put install and setup steps inside the sandbox too, and pass package names as arguments, never through a shell string. Upgrade Jupyter MCP Server and pluggedin-app if you expose them.
+Source: [NVD CVE-2026-137189](https://nvd.nist.gov/vuln/detail/CVE-2026-137189) · [NVD CVE-2026-137186](https://nvd.nist.gov/vuln/detail/CVE-2026-137186) · [NVD CVE-2026-137180](https://nvd.nist.gov/vuln/detail/CVE-2026-137180) · [NVD CVE-2026-139818](https://nvd.nist.gov/vuln/detail/CVE-2026-139818) · [NVD CVE-2026-137187](https://nvd.nist.gov/vuln/detail/CVE-2026-137187) · [NVD CVE-2026-137188](https://nvd.nist.gov/vuln/detail/CVE-2026-137188) · [NVD CVE-2026-137184](https://nvd.nist.gov/vuln/detail/CVE-2026-137184) · [NVD CVE-2026-102735](https://nvd.nist.gov/vuln/detail/CVE-2026-102735) · [NVD CVE-2026-139902](https://nvd.nist.gov/vuln/detail/CVE-2026-139902) · [NVD CVE-2026-137185](https://nvd.nist.gov/vuln/detail/CVE-2026-137185) · [NVD CVE-2026-139989](https://nvd.nist.gov/vuln/detail/CVE-2026-139989) · [NVD CVE-2026-138389](https://nvd.nist.gov/vuln/detail/CVE-2026-138389) · [NVD CVE-2026-93329](https://nvd.nist.gov/vuln/detail/CVE-2026-93329) · [LiteLLM v1.111.0 notes](https://docs.litellm.ai/release_notes/v1.111.0/v1-111-0) · Added: 2026-12-01
+
+### Recovery hints in denials get agents around them; stacked injection defences break each other · arXiv 2611.37500 + 2611.37071 · 2026-11-27 🆕
+- **Denial to Detour** (2611.37500): in the three agent hosts studied, a permission denial reaches the model as plain tool-result text. Adding one "try another tool" hint next to it raised seven models' bypass rate from 3–30% to 46–100%, and every call in the bypass was individually allowed. Removing hints from denials, and remembering denied effects, worked best *(self-reported)*. Details in [Research](../../learn/research/README.md).
+- **DefenseComposer** (2611.37071): the authors stacked 13 prompt-injection defences into 66 single and combined stacks over 26,000+ trajectories. A low attack success rate in a stack was sometimes just a sign that normal execution had broken. They found three failure modes:
+  - an upstream defence hides information a downstream one needs;
+  - incompatible ordering;
+  - over-broad mitigation.
+  Their rule-guided stack repair raised task completion by 15.3% under attack with 0% attack success on stacks with unseen defences *(self-reported)*.
+- **Skill scanners disagree** (2611.36948): 79.9% of the (Skill, mechanism) findings on 386 marketplace skills, and 82.4% on known-malicious skills, came from only one of the scanners compared *(self-reported)*.
+**Why it matters:** in your host or gateway, return denials without "try X instead" text and track which effects were denied. When you add a second or third guardrail, measure benign task completion alongside attack success rate. And don't treat one skill scanner's clean report as a review.
+Source: [arXiv 2611.37500](https://arxiv.org/abs/2611.37500) · [arXiv 2611.37071](https://arxiv.org/abs/2611.37071) · [arXiv 2611.36948](https://arxiv.org/abs/2611.36948) · Added: 2026-12-01
 
 ### agentdock fix now in a tag, IBM ContextForge MCP gateway leaks identity to upstream servers · 2026-11-13 → 11-30 🆕
 - **agentdock** (CVE-2026-138077, from the last entry): the fix commit `69cc02f` is included in tag **v1.2.0** (2026-11-26), which is also the Go module proxy's `@latest`. We checked this against the repository's git history, because the CVE record still names only the commit. Upgrade to v1.2.0 instead of pinning a pseudo-version.
@@ -136,28 +170,12 @@ FastMCP 4.2.5 includes several security fixes: CIMD clients can no longer widen 
 **Why it matters:** Refresh-token reuse detection is standard OAuth practice, but it breaks clients that copy one stored refresh token between processes.
 Source: [FastMCP changelog v4.2.5](https://raw.githubusercontent.com/PrefectHQ/fastmcp/main/docs/changelog.mdx) · Added: 2026-11-24
 
-### More MCP fixes: DBHub read-only bypass, mcp-server-kubernetes, FastMCP OAuth proxy · 2026-11-21 → 11-22 🆕
+### More MCP fixes: DBHub read-only bypass, mcp-server-kubernetes, FastMCP OAuth proxy · 2026-11-21 → 11-22
 - **DBHub** < 1.7.0 (`@bytebase/dbhub`): the SQL scanner misreads backslash-escaped quotes, so a client restricted to read-only `execute_sql` can hide stacked statements that clear `transaction_read_only` or `COMMIT`, then modify or drop MySQL, MariaDB or PostgreSQL data (CVE-2026-134803). Fixed in 1.7.0 (2026-11-16).
 - **mcp-server-kubernetes** < 4.2.0: dash-prefixed positional values in `exec_in_pod`, `kubectl_patch` and `kubectl_logs` reach kubectl as flags (for example `--filename`), letting a client on SSE or Streamable HTTP read files on the server host (CVE-2026-134817, CVSS 7.1). Fixed in 4.2.0.
 - **FastMCP** 4.2.4 (2026-11-21): concurrent token requests could redeem one OAuth-proxy authorization code or refresh token twice (GHSA-78c8-3jhx-5mg7), and a revoked proxy access token could validate again after a refresh. Both fixed.
 **Why it matters:** It's the same lesson as the last batch: a SQL parser deciding what counts as "read-only" is not a boundary. Connect database MCP servers with a read-only database role, and pass tool arguments to CLIs after `--`.
 Source: [CVE-2026-134803](https://www.cve.org/CVERecord?id=CVE-2026-134803) · [CVE-2026-134817](https://www.cve.org/CVERecord?id=CVE-2026-134817) · [FastMCP changelog](https://raw.githubusercontent.com/PrefectHQ/fastmcp/main/docs/changelog.mdx) · Added: 2026-11-23
-
-### Vercel AI SDK: tool-approval signatures replayable for auto-denied calls · 7.0.178 · 2026-11-20
-With `experimental_toolApprovalSecret` set, the SDK signed approval requests even for tool calls its policy denied automatically; a client controlling message history could flip them to approved. Fixed in `ai` 7.0.178, but earlier signatures stay valid until you rotate the secret. Details on the [TypeScript libraries page](../../build/libraries/typescript.md).
-**Why it matters:** A human-in-the-loop gate is only as strong as what the client can't forge; rotate the secret after upgrading.
-Source: [`ai` on npm](https://www.npmjs.com/package/ai?activeTab=versions) · Added: 2026-11-22
-
-### MCP server CVEs: "read-only" modes that weren't · 2026-11-18 → 11-21
-- **mcp-ssh-manager:** backup tools (CVE-2026-129995, CVSS 8.8) and DB tools (CVE-2026-77383) build shell commands from tool arguments; `ssh_backup_list`/`ssh_db_list` count as read-only, so readonly mode doesn't help, and indirect prompt injection is a stated vector. **Upgrade to ≥ 3.8.5** (3.6.7 fixed only the DB tools).
-- **SurrealDB** 3.1.0 to < 4.0.0: an escaped backtick in an MCP tool argument breaks out of the identifier and runs arbitrary SurrealQL (CVE-2026-134293). Fixed in 4.0.0.
-- **ArcadeDB** 26.3.1 to < 26.11.1: Gremlin scripts that fall back to Groovy are classed as reads, so writes pass the MCP read-only query tool (CVE-2026-134324, plus related CVEs). Fixed in 26.11.1.
-- **codebase-memory-mcp:** a Cypher query with too many RETURN items overflows a stack array (CVE-2026-114494) and `base_branch` can inject git options to write files (CVE-2026-114496); fixed in 0.9.0. A Windows-only process-kill check bypass (CVE-2026-114497) is fixed in 0.9.1-rc.1 and later.
-- **k8s-mcp-server** < 1.1.0: default SSE transport listens on 0.0.0.0:8080 without auth, exposing Kubernetes write tools (CVE-2026-130007).
-- **jupyter-mcp-server** < 1.0.3: standalone HTTP mode has unauthenticated control endpoints and no Origin check (CVE-2026-77318, CVE-2026-77359), so a web page can redirect the kernel.
-- **Coder Agents** `read_skill_file` follows symlinks, so a malicious skill can pull other workspace files into context (CVE-2026-134363, low); fixed in 2.34.17 / 2.36.12 / 2.37.9 / 2.38.5.
-**Why it matters:** Query classifiers and "read-only" flags in MCP servers keep failing; enforce read-only with database permissions and network binding, not the tool's label.
-Source: [CVE-2026-129995](https://www.cve.org/CVERecord?id=CVE-2026-129995) · [CVE-2026-134293](https://www.cve.org/CVERecord?id=CVE-2026-134293) · [CVE-2026-134324](https://www.cve.org/CVERecord?id=CVE-2026-134324) · [CVE-2026-114494](https://www.cve.org/CVERecord?id=CVE-2026-114494) · [CVE-2026-130007](https://www.cve.org/CVERecord?id=CVE-2026-130007) · [CVE-2026-77318](https://www.cve.org/CVERecord?id=CVE-2026-77318) · [CVE-2026-134363](https://www.cve.org/CVERecord?id=CVE-2026-134363) · Added: 2026-11-22
 
 ### Pydantic AI: tool results rebuilt as file objects (SSRF, credentialed reads) · CVE-2026-133505 · 2026-11-20
 When message history is serialized and reloaded, a tool result containing JSON shaped like a Pydantic AI file type is rebuilt as a real file object. Whoever controls that tool data (an MCP server, an external record) can make the app fetch internal URLs or make the provider read `s3://` objects or uploaded files with your credentials. Stored history, server-held UI history and durable runs (Temporal, DBOS, Prefect) are affected. Fixed in `pydantic-ai`/`pydantic-ai-slim` 2.66.0 and 1.107.10.
@@ -187,7 +205,7 @@ Sources: [Wiz](https://www.wiz.io/blog/malicious-version-of-microsofts-agent-fra
 
 ## Reference
 
-Older entries (Claude Code 2.1.319–2.1.329 fixes, the 11-18 → 11-20 MCP CVE batch, NeMo Guardrails 0.25 deprecations, ToolPulse, Continuation Audits, the Pydantic AI Harness ReDoS) are in the [archive](archive.md).
+Older entries (Claude Code 2.1.319–2.1.329 fixes, the 11-18 → 11-21 MCP CVE batches, the Vercel AI SDK approval-signature fix, NeMo Guardrails 0.25 deprecations, ToolPulse, Continuation Audits, the Pydantic AI Harness ReDoS) are in the [archive](archive.md).
 
 ### IBM Granite 4.1 LLMON preview · 2026-11-12
 3B and 8B preview models post-trained on **LLMON (LLM Object Notation)** to separate executable instructions from passive data. Claims are self-reported in an IBM preprint, and the approach is not yet proven against adaptive attacks.

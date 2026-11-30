@@ -1,6 +1,6 @@
 # Agent infrastructure & runtimes
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 > Where agents actually run: sandboxes for untrusted code, durable execution for long runs, hosting, and identity and permissions. This is the layer between "I wrote an agent" and "it runs safely in production".
 
@@ -57,6 +57,11 @@ Source: [Upstash: sandbox providers for AI agents](https://upstash.com/blog/best
 
 ## 📰 Recent releases
 
+### E2B SDK 2.67: keep loopback-only services private, delete idle paused sandboxes · 2026-11-30 🆕
+The JS and Python SDKs add a network option, `exposeLocalhostPorts` (`expose_localhost_ports` in Python). If you set it to `false` when you create a sandbox, services that listen only on `127.0.0.1`, `localhost` or `::1` can't be reached through the sandbox's public URLs. Services bound to all interfaces stay reachable. If you leave it out, the project default applies, and `false` needs a template built with envd 0.12.0 or newer. 2.67 also adds paused-sandbox retention: `lifecycle.pausedRetentionMs` (Python: `lifecycle["paused_retention"]`, in seconds) deletes a sandbox that has stayed paused and unused for that long. You can change it later with `setPausedRetention()`, and sandbox info and list results show `pausedExpiresAt`.
+**Why it matters:** agents often start dev servers, debuggers or MCP servers that bind to localhost on the assumption that nobody else can reach them. Set `exposeLocalhostPorts: false` (and rebuild older templates) so those stay inside the sandbox. A retention period also stops forgotten paused sandboxes from piling up.
+Source: [E2B JS SDK changelog](https://github.com/e2b-dev/E2B/blob/main/packages/js-sdk/CHANGELOG.md) · `e2b` 2.67.0 and 2.67.1 on PyPI (2026-11-30) · Added: 2026-12-01
+
 ### Vercel eve 1.6.0: MCP event tools change, unisolated `HostSandbox`, one eve version per deployment · 2026-11-28 🆕
 Sessions can now subscribe durably to channel events, such as GitHub webhooks scoped to one repo, issue or PR, through fixed `eve__search` and `eve__subscribe` tools. Subscriptions end when the session ends. A new `HostSandbox` runs the agent directly against a host directory and shell, with **no container or VM isolation**. Long `bash` commands now become durable background tasks, and evals can start from a fixed prior conversation, including tool calls. **Breaking in a minor release:** for MCP `experimental.events` connections, `eve__subscription_get`, the per-connection `events_get_subscription`/`events_unsubscribe` tools and the generated `events_subscribe_<hash>` tools are removed. A `tools.allow` list that doesn't name `events_subscribe_*` now offers no events. Vercel builds also fail if agents in one deployment use different eve versions, because a run replayed by another version failed with `CORRUPTED_EVENT_LOG`.
 **Why it matters:** pin `eve` in the root `package.json` only, and update prompts or allow lists that name the removed event tools. Treat `HostSandbox` as a convenience for local development: anything the agent runs there runs as you on your machine.
@@ -92,12 +97,12 @@ box run claude
 ```
 Sources: [Strands Box: get started](https://strandsagents.com/docs/user-guide/box/getting-started/) · [GitHub: strands-agents/box](https://github.com/strands-agents/box) · [Run Codex CLI in a box](https://strandsagents.com/docs/user-guide/box/guides/run-codex-cli/) · [Unite.AI](https://www.unite.ai/aws-releases-strands-decider-v2-and-sandboxes-more-coding-agents/) · Added: 2026-11-24
 
-### Cloudflare Agents SDK 0.34.0: Pi 1.6 tools that wait while the agent sleeps · 2026-11-20 🆕
+### Cloudflare Agents SDK 0.34.0: Pi 1.6 tools that wait while the agent sleeps · 2026-11-20
 `PiHarness` moves to Pi 1.6: a tool can "park" instead of returning, and Pi reruns it when a signal arrives (`harness.signal()`) or a deadline passes, while the Durable Object hibernates. A `beforeTool` hook can park a call for human approval, and sessions can start from an existing history via `init`. **Breaking:** signals go through `harness.signal()` instead of `(await harness.pi()).signal()`, call `harness.root()` before reaching the root session, Pi Durable's `RunEndTask` is now `HookTask`, failed requests return a generic `500` (customise with `onFetchError()`), and MCP clients must catch `MCPAuthorizationRequiredError`. Conversations that ran on Pi 1.6 can't go back to Pi 1.5.
 **Why it matters:** Human-in-the-loop and wait-for-event tools no longer keep a paid instance awake. Because rollback is one-way, test the upgrade on a staging deployment and plan to roll forward.
 Source: [Cloudflare changelog](https://developers.cloudflare.com/changelog/post/2026-11-20-pi-harness-pi-1-6/) · `agents` 0.34.0 on npm (2026-11-20) · Added: 2026-11-23
 
-### AWS Nitro Sandboxes: a hardware-isolated VM per pod, task or agent · 2026-11-09 🆕
+### AWS Nitro Sandboxes: a hardware-isolated VM per pod, task or agent · 2026-11-09
 Each EKS pod or ECS task (or your own VMs on EC2) can run in its own lightweight VM, a Firecracker microVM managed by the Nitro hypervisor, on your existing instances. On EKS you opt in per pod with `runtimeClassName: isolated-sandbox` (or `confidential-sandbox`, which adds attestation so KMS releases keys only to approved images and policies); every pod gets a Cedar policy governing image admission, exec and logs. It needs Kubernetes 1.36 or later and supported Nitro instance types, and is in all commercial Regions at no extra charge beyond EC2.
 **Why it matters:** microVM isolation for agent-generated code inside your own VPC and IAM, at EC2 prices. Unlike hosted sandboxes you run warm pools, cleanup and quotas yourself, and the sandbox keeps whatever IAM role the pod has, so scope it tightly.
 Sources: [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/nitro-sandboxes-eks-ecs-ec2/) · [EKS User Guide: sandboxing](https://docs.aws.amazon.com/eks/latest/userguide/sandboxing.html) · Added: 2026-11-23
@@ -135,6 +140,7 @@ Source: [Temporal changelog](https://temporal.io/changelog/temporal-cloud-on-azu
 ## 🪪 Identity & permissions for agents
 
 - **Sandbox workload identity (E2B):** a sandbox can get short-lived ES256 JWT-SVID tokens (issuer `https://id.e2b.dev`, `sub` = `spiffe://id.e2b.dev/<project>/<sandbox>/<execution>`), up to 5 audiences each, configured with `iam.tokens` in the SDK; the egress proxy injects them into matching requests. Docs show AWS federation via `AssumeRoleWithWebIdentity`, so sandboxes need no long-lived AWS keys; keep role sessions short, because AWS credentials outlive the sandbox. GA on E2B Cloud (launched early Nov 2026, added 2026-11-24). ([E2B docs](https://docs.e2b.dev/iam/workload-identity))
+- **Third-party tokens on plain AWS compute:** AWS IAM Credential Broker (public preview, 2026-11-29) fetches and refreshes OAuth tokens and API keys for agents on Lambda, ECS, EKS and EC2, which authenticate with their IAM role, so the agent never holds the client secret. AgentCore agents keep using AgentCore Identity. → [AWS](../../platforms/aws/README.md)
 - **MCP auth:** remote MCP servers are OAuth 2.1 resource servers under the 2026-07-28 spec, so prefer scoped tokens to static keys. → [MCP servers](../../build/mcp-servers/README.md)
 - **Fail closed:** Claude Code 2.1.319 auto mode now asks or denies when its server-side check is unavailable. → [Coding agents](../../build/coding-agents/README.md)
 - **Default-deny PATs:** Devin now requires approval for personal access tokens by default in enterprises without a policy.

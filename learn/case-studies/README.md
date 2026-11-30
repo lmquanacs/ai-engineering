@@ -29,7 +29,7 @@ About 30 engineers, working in pairs that each owned a product area on both plat
 - **Expect the bottleneck to move:** laptops (hence remote dev environments for agents), then review, merging and duplicate bug fixes, which pod ownership of areas handles better than tickets.
 Source: [Shopify Engineering](https://shopify.engineering/shopify-app-rebuild) · [Reflex architecture](https://shopify.engineering/reflex) · Added: 2026-11-30 · Results: [Successful projects](../successful-projects/README.md)
 
-### OpenAI · Performance Factory: agents that investigate performance regressions · 2026-11-19 🆕
+### OpenAI · Performance Factory: agents that investigate performance regressions · 2026-11-19
 A cloud system of Codex workflows. A performance alert opens a task, one agent investigates the root cause, a separate adversarial session tries to disprove the diagnosis, an agent proposes a fix as a PR for an engineer to review, and an agent checks recovery after deploy. Over a little more than three months it tracked more than 1,700 investigations and root-caused more than 600. In a manual review of 100 suggestions, 70% were graded accurate *(self-reported)*.
 **Lessons:**
 - **Keep task state outside the agent:** findings live in a task service, so work can pass between agents and engineers.
@@ -39,7 +39,7 @@ A cloud system of Codex workflows. A performance alert opens a task, one agent i
 - **Fixes are harder than diagnoses:** proposed fixes sometimes add complexity or new bugs, so engineers keep architectural calls.
 Source: [OpenAI engineering](https://openai.com/index/how-openai-performance-factory-keeps-chatgpt-fast/) · Added: 2026-11-23
 
-### Stripe · evals for coding agents building Stripe integrations · 2026-11-19 🆕
+### Stripe · evals for coding agents building Stripe integrations · 2026-11-19
 Stripe ran 69 integration scenarios (payments, subscriptions, Connect) against 14 model-and-harness pairs, with and without its agent plugin. An LLM plays a developer with hidden needs, and each MUST/SHOULD criterion is graded separately from the transcript and the workspace. Every pair improved with the plugin, by about 3 to 8 points. Strict grading (all MUST criteria pass) dropped the average across agents from 78.1% to 29.4%. Stripe released the Forge eval harness on GitHub *(self-reported)*.
 **Lessons:**
 - **Grade the integration, not just the code:** tests can pass while the API usage is wrong. One example checked only `status === 'succeeded'` and could ship orders after a refund.

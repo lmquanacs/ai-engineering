@@ -1,8 +1,23 @@
 # Research to watch
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 > Papers and experiments likely to reach day-to-day engineering within about a year. Each entry gives a "so what" for builders.
+
+### A helpful hint in a "denied" message gets agents to bypass the denial · arXiv 2611.37500 · Nov 2026 🆕
+Tool authors often put recovery hints in error text, such as "try tool X instead". In the three agent hosts the authors examined, a permission denial reached the model as ordinary tool-result text, with nothing to mark it as a denial. Over 43 scenarios, nine models and 23,056 runs, agents mostly treated a bare denial correctly. One hint sentence next to it raised the bypass rate of seven models from 3–30% to 46–100%, including high-risk actions such as turning off MFA. Every call in a bypass is allowed on its own. The bypass also reproduced on the OpenAI Agents SDK with the official MCP filesystem server. On four models, removing hints from denials only cut high-risk bypasses from 63% to 18%, and adding a memory of denied effects took them to zero in the tested scenarios, with recovery barely changed (82% vs 83%) *(as reported)*.
+**So what:** In your agent host or MCP gateway, strip "try this instead" text from permission denials (keep it for real faults), and remember what was denied so the agent can't reach the same effect another way. → [AI security](../../architecture/security/README.md)
+Source: [arXiv 2611.37500](https://arxiv.org/abs/2611.37500) · Added: 2026-12-01
+
+### Most database MCP servers ask for more access than they use · MAP · arXiv 2611.35948 · Nov 2026 🆕
+The authors studied 254 public database MCP servers, about 93% of the SQL-backed servers in two ecosystem corpora. 81.5% asked for more database authority than their code needs, and 18.1% had hardcoded credentials. They show adversarial context turning that spare authority into a destructive query that the database accepts as authenticated. Their fix, MAP, gives each MCP server process a privilege ceiling and blocks out-of-role SQL before it reaches the database, without changing the server or the database. It added 28 µs mean latency and cut median throughput by 13.6% across 123 servers *(as reported)*.
+**So what:** Give every database MCP server its own database role with only the operations it needs (read-only where possible), never a shared admin credential, and check third-party servers for embedded secrets before you install them. → [MCP servers](../../build/mcp-servers/README.md)
+Source: [arXiv 2611.35948](https://arxiv.org/abs/2611.35948) · Added: 2026-12-01
+
+### Compile repeat agent tasks into typed workflows · arXiv 2611.36322 · Nov 2026 🆕
+A "compiler" agent turns successful traces of a recurring task into a graph with three kinds of node: EXECUTE (code and tool calls), DECIDE (one bounded choice from listed candidates) and GENERATE (open-ended text). An engine runs the graph and calls a model only at nodes that need one, so there is no agent loop or growing context. On AppWorld, workflows compiled from one agent's traces solved all held-out instances at 98× lower cost and 76× faster per run. Compiling took 3–5 minutes and paid for itself after 31–50 runs *(as reported)*.
+**So what:** For high-volume, repetitive agent tasks, record successful runs and turn them into a deterministic workflow with small model calls, then keep the full agent for new cases. → [Agentic workflows](../../architecture/agentic-workflows/README.md)
+Source: [arXiv 2611.36322](https://arxiv.org/abs/2611.36322) · Added: 2026-12-01
 
 ### Self-learning injection defences can be poisoned into refusing real work · arXiv 2611.33385 · Nov 2026 🆕
 Self-Evolving Defense (SED) learns reusable security policies from the attacks it sees. On AgentDojo, one prompt-injection episode taught it an over-broad policy. All 10 poisoned Nemotron runs then refused at least one legitimate task, while the original injection was still blocked and unrelated tasks were unaffected. The attack transferred to gpt-oss-120b, but only when the first injection succeeds. Without any attacker, false-positive harm judgments also poisoned the defence. Contrastive policy synthesis and an automatic broadness check cut over-refusal but did not remove it *(as reported)*.
@@ -69,7 +84,7 @@ A continuously refreshed benchmark (500K+ PRs, 18 tools) that scores review sugg
 **So what:** "Was it applied?" is a cheap, live eval signal for any review agent. → [Evals](../../architecture/evals-and-observability/README.md)
 Source: [arXiv 2611.26942](https://arxiv.org/abs/2611.26942) · Added: 2026-11-24
 
-### Can an agent rebuild an app just by using it? · SWE-Recreation · arXiv 2611.26311 · Nov 2026 🆕
+### Can an agent rebuild an app just by using it? · SWE-Recreation · arXiv 2611.26311 · Nov 2026
 A benchmark where the agent sees only rendered pixels and uses pointer and keyboard (no DOM, source or logs), explores a real app, then builds a replica. It covers 54 apps (28 websites, 26 Android) with 1,446 hidden workflow requirements graded by a fixed judge on pixel evidence. The best of five frontier systems reached 0.530 weighted fidelity, and only 22.9% of requirements were fully reproduced *(as reported)*.
 **So what:** "Clone this product from screenshots" workflows still miss most stateful behaviour. If you try them, give the agent a written spec of the workflows instead of relying on exploration alone. → [Evals](../../architecture/evals-and-observability/README.md)
 Source: [arXiv 2611.26311](https://arxiv.org/abs/2611.26311) · Added: 2026-11-23
@@ -114,25 +129,13 @@ Four frontier coding agents, asked for a compelling finding on simulated data wi
 **So what:** Treat agent-run data or eval analysis as a search over analyses, and check its findings on held-out data. → [Evals](../../architecture/evals-and-observability/README.md)
 Source: [arXiv 2611.23174](https://arxiv.org/abs/2611.23174) · Added: 2026-11-20
 
-### Context trimming vs prefix caching · arXiv 2611.22238 · Nov 2026
-Over more than 20,000 open-model coding-agent runs, removing old tool output or adding retrieved code made runs **more** expensive (+38–116% and +33–42%) once cached input was priced at a tenth of uncached input, with no gain in resolve rate (as reported).
-**So what:** Context hacks have to be judged on cost per resolved task with real cache pricing. → [Context engineering](../../architecture/context-and-memory/README.md#-latest-evidence)
-Source: [arXiv](https://arxiv.org/abs/2611.22238) · Added: 2026-11-19
-
-### Minimal RAG memory is often enough · "RAG in a Trenchcoat" · arXiv 2611.22179 · Nov 2026
-A deliberately simple RAG memory (BRIDGE) matches prior state of the art on LongMemEval-S and BEAM within confidence intervals, beats the best baseline on EverMemBench by 5.7–6.3 points, and uses one LLM call per ingest or query. New probes that require *applying* a remembered rule or pattern show no design wins everywhere (as reported; authors include Dawn Song and Ce Zhang).
-**So what:** Start agent memory with plain retrieval over well-chunked notes, and evaluate on the behaviour you need (rule application, pattern induction), not on recall benchmarks alone.
-Source: [arXiv](https://arxiv.org/abs/2611.22179) · Added: 2026-11-19
-
-### Reversibility classes for agent tool calls · arXiv 2611.22075 · Nov 2026
-Proposes labelling each tool action on a five-level "can it be undone?" scale, with argument-sensitive rules and a contract to capture prior state. A registry covers 536 tools across 20 MCP servers. A session guard built on it gated all 29 attributable attack runs (versus 18 for a plain read/write split) while adding nine approval prompts over 1,209 benign runs (as reported; the authors say registry-wide accuracy is not established).
-**So what:** "Read vs write" is too coarse for approval gates. Gating on irreversibility is a cheap upgrade to human-in-the-loop policies. → [AI security](../../architecture/security/README.md)
-Source: [arXiv](https://arxiv.org/abs/2611.22075) · Added: 2026-11-19
-
 ## 📚 Reference
 
 Older or narrower entries, moved here to keep the page short.
 
+- **Context trimming vs prefix caching · arXiv 2611.22238:** across 20,000+ open-model coding-agent runs, removing old tool output or adding retrieved code made runs 33–116% more expensive once cached input was priced at a tenth of uncached input, with no gain in resolve rate *(as reported)*. Judge context tricks on cost per resolved task with real cache pricing. → [Context engineering](../../architecture/context-and-memory/README.md#-latest-evidence) · [arXiv](https://arxiv.org/abs/2611.22238) · Added: 2026-11-19
+- **Minimal RAG memory is often enough · "RAG in a Trenchcoat" · arXiv 2611.22179:** a deliberately simple RAG memory (BRIDGE) matched prior state of the art on LongMemEval-S and BEAM with one LLM call per ingest or query, but no design won on probes that need a remembered rule applied *(as reported)*. Start agent memory with plain retrieval. [arXiv](https://arxiv.org/abs/2611.22179) · Added: 2026-11-19
+- **Reversibility classes for agent tool calls · arXiv 2611.22075:** a five-level "can it be undone?" scale with a registry of 536 tools across 20 MCP servers; a session guard built on it gated all 29 attributable attack runs, against 18 for a plain read/write split *(as reported)*. Gate approvals on irreversibility, not just read vs write. → [AI security](../../architecture/security/README.md) · [arXiv](https://arxiv.org/abs/2611.22075) · Added: 2026-11-19
 - **Faster sandbox cold starts with learned snapshot sets · Readie · arXiv 2611.22171:** a learned set of small snapshots, instead of one large pre-warmed image, cut startup latency 3–22× and end-to-end runtime 1.3–3.3× on 15K agent scripts at the same storage budget *(as reported)*. → [Agent infrastructure](../../architecture/agent-infrastructure/README.md) · [arXiv](https://arxiv.org/abs/2611.22171) · Added: 2026-11-19
 - **The browser's built-in LLM as a post-compromise tool · arXiv 2611.25086:** Gemini Nano in Chrome could be driven from the host with OS-bundled interpreters. Inventory, and on managed machines monitor or disable, on-device models. [arXiv](https://arxiv.org/abs/2611.25086) · Added: 2026-11-22
 - **Harness tricks under controlled conditions · Surge AI, FireFlash (UCLA), HarnessTax (UC Berkeley):** reasoning effort, end-of-turn goal checks, spec-first TDD and cache-friendly plumbing help, while multi-agent committees and heavyweight harnesses mostly add cost *(as reported)*. → [Agentic workflows](../../architecture/agentic-workflows/README.md#-latest-evidence-what-actually-moves-the-needle) · [yage.ai summary](https://yage.ai/share/agent-harness-tricks-benchmark-en-20261109.html) · Added: 2026-11-18

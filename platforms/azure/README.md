@@ -1,18 +1,17 @@
 # Azure for AI engineering
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 > What matters on Azure for AI engineers: Microsoft Foundry (models, Foundry Agent Service and hosted agents, Foundry IQ, evaluation and observability), Microsoft Agent Framework for Python and .NET (the successor to Semantic Kernel and AutoGen), the Azure MCP Server, and Spring AI and LangChain4j on Azure. **Microsoft Ignite 2026 ran 17–20 Nov** in San Francisco; the developer-relevant announcements are in the section below. OpenAI model launches live in [LLM news](../../models/news/README.md), non-Azure API features in [LLM APIs](../../build/llm-apis/README.md), and GitHub Copilot in [Coding agents](../../build/coding-agents/README.md).
 
 ## ⚡ Action items & dates
 
-Retirement dates come from Microsoft's model retirement schedule (re-checked 2026-11-26; the page shows 2026-11-18, its metadata 2026-11-24). Check the [schedule](https://learn.microsoft.com/en-sg/Azure/foundry/concepts/model-lifecycle-retirement) before you plan, because dates move.
+Retirement dates come from Microsoft's model retirement schedule (re-checked 2026-12-01; the page shows 2026-11-18, its metadata 2026-11-24). Check the [schedule](https://learn.microsoft.com/en-sg/Azure/foundry/concepts/model-lifecycle-retirement) before you plan, because dates move.
 
 | When | What | Do this |
 |---|---|---|
 | **now** | `agent-framework` 1.26.1 and 1.26.2 on PyPI were malicious (2026-11-17). The current PyPI release is 1.26.0 (2026-11-12). Since 2026-11-25 the `microsoft/agent-framework` GitHub repo is offline, with no date to restore it | Pin `agent-framework==1.26.0` (or exact sub-packages) and hold there until Microsoft says otherwise; don't build from the repo or its samples meanwhile. Cleanup steps: [AI security](../../architecture/security/README.md). |
-| **now** | The npm `latest` tag of `@azure/mcp` points to **4.0.0-beta.11** (2026-11-27; NuGet `Azure.Mcp` too), so the documented `@azure/mcp@latest` config pulls a beta. The last stable release is 3.0.0 (2026-10-12) | Pin `@azure/mcp@3.0.0` in shared MCP configs unless you want the beta. ([npm](https://www.npmjs.com/package/@azure/mcp)) |
-| **2026-11-30 (today)** | `claude-sonnet-4-5` (Azure Marketplace) retires; listed replacement `claude-sonnet-5-5` (date re-checked 2026-11-30) | Move any remaining deployments to `claude-sonnet-5-5` now and re-run evals. |
+| **now** | The npm `latest` tag of `@azure/mcp` points to **4.0.0-beta.11** (2026-11-27; NuGet `Azure.Mcp` too), so the documented `@azure/mcp@latest` config pulls a beta. The last stable release is 3.0.0 (2026-10-12). No stable 4.0.0 yet (re-checked 2026-12-01) | Pin `@azure/mcp@3.0.0` in shared MCP configs unless you want the beta. ([npm](https://www.npmjs.com/package/@azure/mcp)) |
 | **2026-12-03 → 12-08** | Preview retirements: `DeepSeek-V4-Flash-0731` (12-03), `MAI-Transcribe-2-Streaming` (12-04), `gpt-chat-latest` 2026-05-28 (12-08) | Pin newer versions (for example `DeepSeek-V4.1-Flash-1017`, which retires 2027-03-06) or move off. |
 | **2026-12-09** | `Ministral-3B` → `ministral-ministral-4b-instruct`; `mistral-medium-2505` → `mistral-medium-3-5` (Marketplace) | Switch deployments. |
 | **2026-12-15** | `whisper` 001, `tts` 001 and `tts-hd` 001 retire, plus DeepSeek-V4-Pro-0813, DeepSeek-V4.1-Flash (preview) and Cohere-parse-v5 (preview) | Move speech workloads to the `gpt-4o-*-transcribe`/`-tts` family or newer; note those retire in 2027 too (below). |
@@ -26,15 +25,17 @@ Retirement dates come from Microsoft's model retirement schedule (re-checked 202
 | **2027-02-10 → 02-15** | `claude-sonnet-4-6` (02-10); `Cohere-rerank-v5-fast`/`-pro` previews (02-12); on 02-15 `Cohere-embed-v3-english`/`-multilingual` (→ `Cohere-embed-v5-fast`/`-pro`), `cohere-command-a`, `Codestral-2501` (→ `mistral-large-4-latest`), `mistral-small-2503` and `mistral-document-ai-2512` (→ `mistral-ocr-4-0`) | Embedding changes mean a re-embed and reindex. |
 | **2027-02-22** | `claude-opus-4-5` (listed replacement `claude-opus-5-5`) and `claude-haiku-4-5` (→ `claude-haiku-5-5`) retire on Foundry, per the schedule. Anthropic's own notice gives **2027-01-22** for Opus 4.5 | Plan for the earlier date until Microsoft confirms. |
 | **2027-04-14** | `gpt-4o` 2024-08-06 and 2024-11-20, `gpt-4o-mini` 2024-07-18, and `gpt-4.1` / `-mini` / `-nano` 2025-04-14 retire (`gpt-5.1` listed for the `gpt-4o` versions) | Inventory deployments now; fine-tuning *training* on these ends no earlier than 2027-04-01 / 04-14. |
+| **2027-04-20** | Support ends for the Azure Functions OpenAI extension. .NET apps keep running; other languages run only on a preview extension bundle earlier than 4.60.0. After this date there are no security updates | Call the OpenAI, Foundry or Azure AI Search SDKs directly from your functions. ([Azure update](https://azure.microsoft.com/updates?id=579952)) |
+| **2027-04-30** | Azure AI Content Safety preview features retire: Analyze Multimodal, rapid custom categories, connected containers (Text, Image, Prompt Shields), disconnected containers (Text, Image), the Embedded Content Safety SDK, and groundedness detection in Content Safety and Azure OpenAI | Find another groundedness check for RAG answers, and another way to run Prompt Shields on-premises. ([Azure update](https://azure.microsoft.com/updates?id=577474)) |
 
-Sources: [Model retirement schedule](https://learn.microsoft.com/en-sg/Azure/foundry/concepts/model-lifecycle-retirement) · [Azure OpenAI model retirements](https://learn.microsoft.com/en-za/azure/foundry/openai/concepts/model-retirements) · [PyPI: agent-framework](https://pypi.org/project/agent-framework/) · Added: 2026-11-24
+Sources: [Model retirement schedule](https://learn.microsoft.com/en-sg/Azure/foundry/concepts/model-lifecycle-retirement) · [Azure OpenAI model retirements](https://learn.microsoft.com/en-za/azure/foundry/openai/concepts/model-retirements) · [PyPI: agent-framework](https://pypi.org/project/agent-framework/) · Added: 2026-11-24 · Updated: 2026-12-01
 
 ---
 
 ## ⭐ Start here
 
 ### Microsoft Agent Framework · Python and .NET agent SDK 🆕
-Microsoft's open-source framework for single agents and graph-based multi-agent workflows, from the Semantic Kernel and AutoGen teams. Python and .NET are the main SDKs; Go is in public preview. It works with Foundry, Azure OpenAI, OpenAI and other providers, and Python installs can be trimmed to `agent-framework-core` plus provider packages such as `agent-framework-foundry`. Latest versions checked 2026-11-30: `agent-framework` 1.26.0 on PyPI (2026-11-12) and `Microsoft.Agents.AI` 1.28.0 on NuGet.
+Microsoft's open-source framework for single agents and graph-based multi-agent workflows, from the Semantic Kernel and AutoGen teams. Python and .NET are the main SDKs; Go is in public preview. It works with Foundry, Azure OpenAI, OpenAI and other providers, and Python installs can be trimmed to `agent-framework-core` plus provider packages such as `agent-framework-foundry`. Latest versions checked 2026-12-01: `agent-framework` 1.26.0 on PyPI (2026-11-12) and `Microsoft.Agents.AI` 1.28.0 on NuGet.
 ```bash
 pip install agent-framework                                   # Python
 dotnet add package Microsoft.Agents.AI.Foundry --prerelease   # .NET
@@ -95,13 +96,17 @@ Sources: [Ignite 2026 Book of News](https://news.microsoft.com/events/ignite/202
 
 <!-- newest first -->
 
+### Foundry Agent Service previews: MCP through your own gateway, native A2A for hosted agents · 2026-11-24 (missed earlier) 🆕
+Two public previews. **MCP through your own gateway:** Foundry agents can call MCP tools through an AI Gateway or Azure API Management endpoint that your organisation runs. You set up the MCP route in the gateway first, then give Foundry the gateway's endpoint. Foundry doesn't register the server for you or replace direct endpoints. **A2A passthrough:** Agent Service now forwards incoming A2A v1.0 JSON-RPC requests straight to a hosted agent's container, instead of converting them to the Responses protocol. Your code handles the A2A messages and tasks. Streaming, push notifications and authenticated extended agent cards aren't supported yet, and outbound calls to other agents are not configured for you.
+**Why it matters:** Platform teams can apply one set of tool policies, logs and traces to Foundry agents' MCP traffic, the same as their other APIs. Existing A2A agents can move to hosted agents without an adapter layer, as long as they don't need streaming. Both are previews with no production SLA.
+Sources: [Azure update: MCP through your own gateway](https://azure.microsoft.com/updates?id=581498) · [Azure update: A2A passthrough](https://azure.microsoft.com/updates?id=581313) · Added: 2026-12-01
+
 ### Agent Framework GitHub repo taken offline; hold at 1.26.0 · 2026-11-25 🆕
 Microsoft has made the `microsoft/agent-framework` repository unavailable "as a necessary precaution" after the 2026-11-17 PyPI compromise, and gives no timeline for restoring it. Its post restates the scope: only the Python `agent-framework` meta-package versions 1.26.1 and 1.26.2 were malicious, the malicious code was in the published packages rather than the repo, and 1.26.0 and earlier, the other Python packages, the .NET packages and Semantic Kernel are unaffected. The framework has not been discontinued. Microsoft asks users to pin `agent-framework==1.26.0`, or the exact sub-packages they use, until it gives further guidance.
 **Why it matters:** CI jobs that clone the repo, vendor its samples or install from a Git URL will fail until it returns. If either bad version was ever installed, rebuild from a clean image rather than downgrading in place.
 **Update 2026-11-28:** The repo is still offline: its files return 404, while other Microsoft repos load. Microsoft has posted no new guidance (the blog's newest post is still the 11-25 update). PyPI's latest is still 1.26.0, and NuGet's `Microsoft.Agents.AI` is still 1.28.0, so keep the pin.
-**Update 2026-11-29:** No change. PyPI `agent-framework` is still 1.26.0 and NuGet `Microsoft.Agents.AI` is still 1.28.0. Microsoft's post (last modified 2026-11-26) still gives no timeline for restoring the repo, so keep the pin.
-**Update 2026-11-30:** Still no change. PyPI `agent-framework` is 1.26.0 and NuGet `Microsoft.Agents.AI` is 1.28.0. The Agent Framework blog has no post newer than the 11-25 update (last modified 2026-11-26). Keep the pin.
-Source: [Microsoft Agent Framework blog](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update/) · [PyPI: agent-framework](https://pypi.org/project/agent-framework/) · Added: 2026-11-27 · Updated: 2026-11-30
+**Updates 2026-11-29 to 2026-12-01:** No change. PyPI `agent-framework` is still 1.26.0 and NuGet `Microsoft.Agents.AI` is still 1.28.0. Microsoft's post (last modified 2026-11-26) is still the newest on the Agent Framework blog and gives no timeline for restoring the repo, so keep the pin.
+Source: [Microsoft Agent Framework blog](https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-repository-update/) · [PyPI: agent-framework](https://pypi.org/project/agent-framework/) · Added: 2026-11-27 · Updated: 2026-12-01
 
 ### Foundry Ignite recap: details that change your code · 2026-11-24 🆕
 Microsoft's Ignite roundup (most launches are covered above) adds a few practical details. The **model router** accepts `model="auto"` on the Responses API without deploying a router first (preview). When a **budget block** stops a non-streaming request, Foundry returns HTTP 429 with `x-ms-budget-cause: budget_exceeded`, and the post says not to retry it as a transient rate limit. Registering an **external agent** with `ExternalAgentDefinition` needs `azure-ai-projects` 2.11.0 or later, a connected Application Insights resource, and a `gen_ai.agent.id` attribute on the top-level `invoke_agent` span. The **Foundry Dev Pack** is GA. It installs the `azd ai` CLI, a skill, the VS Code toolkit and a GitHub Copilot plugin in one step (`winget install Microsoft.FoundryDevPack` on Windows). Using Microsoft-Decision-1 as an evaluation judge needs `azure-ai-evaluation` 1.18.12 or later.

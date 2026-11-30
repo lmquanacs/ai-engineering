@@ -6,7 +6,7 @@
 
 ## ⭐ Start here
 
-### fastify-best-practices · `mcollina/skills` 🆕
+### fastify-best-practices · `mcollina/skills`
 Matteo Collina's Fastify skill covers routes, plugins, JSON Schema validation and serialization, hooks and the request lifecycle, error handling, Pino logging, testing with `inject`, and TypeScript via type stripping. The same repo has `node`, `typescript-magician`, `nodejs-core`, `oauth` and `linting-neostandard-eslint9` skills.
 **Why it matters:** With ~107K installs it is by far the most-used Fastify skill, and it passes the skills.sh security audits (Gen Agent Trust Hub, Socket, Snyk); install it alongside your own skill that pins the test runner and lint setup.
 ```bash

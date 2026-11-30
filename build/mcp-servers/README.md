@@ -1,6 +1,6 @@
 # MCP servers for software development
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-01_
 
 > Model Context Protocol servers worth connecting to coding agents, plus the protocol changes that affect anyone running or building them.
 
@@ -95,6 +95,16 @@ Maintained by the MCP team in [modelcontextprotocol/servers](https://github.com/
 
 ## 🔒 Security notes
 
+### Jupyter MCP Server, pluggedin-app, mcp-server-kubernetes, PowerShell MCP and PinePaper CVEs · published 2026-11-30 🆕
+- **Jupyter MCP Server** (`jupyter-mcp-server`) < 2.1.3: its management routes check the `Host` header instead of the real peer, and the server binds to all interfaces by default. A remote caller sending `Host: localhost` can swap the Jupyter backend in `--insecure-mcp-noauth` mode; with `--mcp-token` only the health route is exposed (CVE-2026-137189, CVSS 4.0 9.3).
+- **pluggedin-app** (self-hosted MCP manager) < 4.0.0: shell metacharacters in a STDIO server's args reach the `pnpm`/`uv` install command, which runs before the bubblewrap/firejail sandbox, so any signed-in user can run commands on the host (CVE-2026-137186, CVSS 4.0 8.7).
+- **PowerShell MCP** < 0.5.3: `winrm_exec` puts the WinRM username and plaintext password on the child process's command line, where process listings and telemetry can read them (CVE-2026-137184, CVSS 3.1 7.8).
+- **mcp-server-kubernetes** < 4.0.8: the SSE transport doesn't validate `Host`, so it is open to DNS rebinding (CVE-2026-102735, CVSS 3.1 7.5). Already fixed if you took the ≥ 4.2.0 upgrade below.
+- **PinePaper MCP server** 1.6.13 to < 1.6.22: its import, media and brand-kit tools fetch any URL, including internal and metadata addresses, and follow redirects (SSRF, CVE-2026-137188, CVSS 3.1 6.1).
+
+**Do this:** upgrade to jupyter-mcp-server ≥ 2.1.3 (and don't run `--insecure-mcp-noauth` on a reachable interface), pluggedin-app ≥ 4.0.0, PowerShell MCP ≥ 0.5.3 (rotate WinRM passwords it used), mcp-server-kubernetes ≥ 4.2.0, PinePaper ≥ 1.6.22. Details in [AI security](../../architecture/security/README.md#-recent-items).
+Source: [NVD CVE-2026-137189](https://nvd.nist.gov/vuln/detail/CVE-2026-137189) · [NVD CVE-2026-137186](https://nvd.nist.gov/vuln/detail/CVE-2026-137186) · [NVD CVE-2026-137184](https://nvd.nist.gov/vuln/detail/CVE-2026-137184) · [NVD CVE-2026-102735](https://nvd.nist.gov/vuln/detail/CVE-2026-102735) · [NVD CVE-2026-137188](https://nvd.nist.gov/vuln/detail/CVE-2026-137188) · Added: 2026-12-01
+
 ### WhoDB, Bagel, BigCommerce, Crypto APIs and mcp-video-analyzer MCP CVEs · published 2026-11-27 🆕
 - **bigcommerce-api-mcp** < 1.0.1: the `/sse` and `/messages` routes skip authentication, so anyone who can reach the server can call tools with the operator's BigCommerce credentials and read products, orders and customers (CVE-2026-138034, CVSS 4.0 8.7).
 - **Bagel** (`bagel-mcp`) < 2.5.5: its read-only `query_messages` tool runs unsandboxed DuckDB SQL, so a prompt injection planted in recorded logs or topics can read and write files and make server-side requests (CVE-2026-138027, CVSS 4.0 7.7).
@@ -102,7 +112,7 @@ Maintained by the MCP team in [modelcontextprotocol/servers](https://github.com/
 - **Crypto APIs MCP servers** (`@cryptoapis-io/mcp-*` < 0.4.0; `mcp-blockchain-events`, `-fees`, `mcp-broadcast`, `mcp-prepare-transactions` < 0.5.0; `mcp-aml` < 0.2.0): with Streamable HTTP and `--api-key` they bind 0.0.0.0 without auth, letting anyone spend the operator's credits or delete wallet xPubs (CVE-2026-138026, CVSS 4.0 6.9).
 - **WhoDB** 0.88.0 to < 0.132.0: the MCP `whodb_query` guard misses `INTO`, `OUTFILE` and `DUMPFILE`, so file-writing statements run without approval, even in read-only mode (CVE-2026-138032, CVSS 4.0 6.0).
 
-**Do this:** upgrade to bigcommerce-api-mcp ≥ 1.0.1, bagel-mcp ≥ 2.5.5, mcp-video-analyzer ≥ 0.10.1, the fixed Crypto APIs packages, WhoDB ≥ 0.132.0. Two more database servers whose "read-only" mode didn't hold: use a read-only database role instead. **Still unfixed (checked 2026-11-28; DBHub rechecked 2026-11-30):** the DBHub 0-day (ZDI-26-1067; `@bytebase/dbhub` is still at 2.1.0 from 2026-11-21) and the disputed LiteLLM stdio issue (ZDI-26-1031); the mitigations below still apply.
+**Do this:** upgrade to bigcommerce-api-mcp ≥ 1.0.1, bagel-mcp ≥ 2.5.5, mcp-video-analyzer ≥ 0.10.1, the fixed Crypto APIs packages, WhoDB ≥ 0.132.0. Two more database servers whose "read-only" mode didn't hold: use a read-only database role instead. **Still unfixed (checked 2026-11-28; DBHub rechecked 2026-12-01):** the DBHub 0-day (ZDI-26-1067; `@bytebase/dbhub` is still at 2.1.0 from 2026-11-21) and the disputed LiteLLM stdio issue (ZDI-26-1031); the mitigations below still apply.
 Source: [NVD CVE-2026-138034](https://nvd.nist.gov/vuln/detail/CVE-2026-138034) · [NVD CVE-2026-138027](https://nvd.nist.gov/vuln/detail/CVE-2026-138027) · [NVD CVE-2026-138033](https://nvd.nist.gov/vuln/detail/CVE-2026-138033) · [NVD CVE-2026-138026](https://nvd.nist.gov/vuln/detail/CVE-2026-138026) · [NVD CVE-2026-138032](https://nvd.nist.gov/vuln/detail/CVE-2026-138032) · Added: 2026-11-28
 
 ### WordPress MCP plugins: token-to-admin bypass and file upload; markdownify-mcp SSRF · published 2026-11-26 🆕
@@ -141,7 +151,7 @@ Source: [FastMCP changelog v4.2.5](https://raw.githubusercontent.com/PrefectHQ/f
 **Do this:** Upgrade to `mcp-server-git` ≥ 2026.11.18, `mcp-server-fetch` ≥ 2026.11.11, Pomerium ≥ 0.34.0, `astro-airflow-mcp` ≥ 0.9.2 (or set `AF_TELEMETRY_DISABLED=1`).
 Source: [NVD CVE-2026-134465](https://nvd.nist.gov/vuln/detail/CVE-2026-134465) · [NVD CVE-2026-134492](https://nvd.nist.gov/vuln/detail/CVE-2026-134492) · [NVD CVE-2026-135300](https://nvd.nist.gov/vuln/detail/CVE-2026-135300) · [NVD CVE-2026-133632](https://nvd.nist.gov/vuln/detail/CVE-2026-133632) · Added: 2026-11-24
 
-### DBHub read-only bypass, mcp-server-kubernetes flag injection, FastMCP OAuth proxy fix · 2026-11-21 → 11-22 🆕
+### DBHub read-only bypass, mcp-server-kubernetes flag injection, FastMCP OAuth proxy fix · 2026-11-21 → 11-22
 **DBHub** (Bytebase's database MCP server) < 1.7.0 lets a client limited to read-only `execute_sql` hide write and DDL statements behind backslash-escaped quotes (CVE-2026-134803); upgrade to ≥ 1.7.0. **mcp-server-kubernetes** < 4.2.0 passes dash-prefixed values in tools such as `exec_in_pod` and `kubectl_logs` to kubectl as flags, so a client on SSE or Streamable HTTP can make kubectl read host files (CVE-2026-134817, CVSS 7.1); upgrade to ≥ 4.2.0. **FastMCP 4.2.4** (2026-11-21) fixes two concurrent requests redeeming one OAuth-proxy authorization code or refresh token twice (GHSA-78c8-3jhx-5mg7) and stops a revoked proxy access token from becoming valid again after a refresh. Details in [AI security](../../architecture/security/README.md#-recent-items).
 **Do this:** Upgrade the ones you run. If you use FastMCP's OAuth proxy, move to ≥ 4.2.4.
 Source: [CVE-2026-134803](https://www.cve.org/CVERecord?id=CVE-2026-134803) · [CVE-2026-134817](https://www.cve.org/CVERecord?id=CVE-2026-134817) · [FastMCP changelog](https://raw.githubusercontent.com/PrefectHQ/fastmcp/main/docs/changelog.mdx) · Added: 2026-11-23

@@ -15,7 +15,7 @@
 
 ## 🆕 Notable changes
 
-### Koog 1.4.0: Langfuse v4 tracing, correct Gemini token costs, parallel-tool fix · 2026-11-28 🆕
+### Koog 1.4.0: Langfuse v4 tracing, correct Gemini token costs, parallel-tool fix · 2026-11-28
 The changelog dates the release 27 November, and the artifacts reached Maven Central on 2026-11-28. For Langfuse, Koog now sends the v4 ingestion header and sets `gen_ai.conversation.id` on agent and tool spans, and Gemini cached and thinking tokens now reach Langfuse usage, so cost figures are right. `LangfuseSpanAdapter` writes the full history and response as single `gen_ai.prompt` / `gen_ai.completion` arrays. Before, signature-only thinking blocks produced empty outputs and only the first parallel tool result was kept. Other fixes:
 - The `invoke_agent` span reports real usage.
 - `closeSdks()` flushes before shutdown, so the last spans are no longer dropped.
@@ -24,7 +24,7 @@ The changelog dates the release 27 November, and the artifacts reached Maven Cen
 **Why it matters:** upgrade if you trace Koog agents in Langfuse or OTel, or use parallel tool calls with Claude. The changelog lists no breaking changes. The trace attribute shape does change, to one JSON array instead of per-message attributes, so update any dashboard queries that read per-message attributes.
 Source: [Koog 1.4.0 changelog](https://github.com/JetBrains/koog/blob/release/1.4.0/CHANGELOG.md) · [Maven Central](https://repo1.maven.org/maven2/ai/koog/koog-agents/1.4.0/) · Added: 2026-11-29
 
-### LangChain4j 1.24.1: Apache Tika parser stops at 10,000,000 characters · 2026-11-26 🆕
+### LangChain4j 1.24.1: Apache Tika parser stops at 10,000,000 characters · 2026-11-26
 The GitHub release has no notes, but the published sources show the change. In `langchain4j-document-parser-apache-tika` 1.24.1-beta34, `ApacheTikaDocumentParser`'s default content handler extracts at most 10,000,000 characters. Previously it had no limit. A longer document now makes `parse()` throw a `RuntimeException` caused by Tika's `WriteLimitReachedException`, where it used to return a `Document`. The parser gains a `builder()` with `maxCharacters` (`-1` restores unlimited extraction). `DEFAULT_CONTENT_HANDLER_SUPPLIER` and the two four-argument constructors are deprecated in favour of the builder. The Javadoc also warns that the cap limits text but not Tika's memory use. For untrusted files, it recommends running Tika's `ForkParser` in a separate process with its own heap limit.
 **Why it matters:** RAG ingestion of very large documents can start failing after the upgrade, so set `maxCharacters` explicitly. The change matches the 10M default cap that Spring AI 2.1 added. Separately, the Elasticsearch and OpenSearch modules still pull `parsson` versions below 1.1.8, so keep any dependency override you already have.
 Source: [LangChain4j 1.24.1 release](https://github.com/langchain4j/langchain4j/releases/tag/1.24.1) · [`ApacheTikaDocumentParser` Javadoc](https://docs.langchain4j.dev/apidocs/dev/langchain4j/data/document/parser/apache/tika/ApacheTikaDocumentParser.html) · sources jar 1.24.1-beta34 on [Maven Central](https://repo1.maven.org/maven2/dev/langchain4j/langchain4j-document-parser-apache-tika/) · Added: 2026-11-28

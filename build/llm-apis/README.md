@@ -1,6 +1,6 @@
 # LLM APIs & structured output
 
-_Last updated: 2026-12-01_
+_Last updated: 2026-12-07_
 
 > The provider API features you write code against: structured outputs, tool calling, streaming, batch and files, and the breaking changes between versions. Model launches live in [LLM news](../../models/news/README.md); prices in [Inference & cost](../../models/cost-and-serving/README.md).
 
@@ -25,6 +25,11 @@ _Last updated: 2026-12-01_
 
 <!-- newest first: new API features, breaking changes, migration guides -->
 
+### Anthropic: Terraform provider (beta) for Claude Platform resources · 2026-12-03 🆕
+The provider manages organization resources (workspaces, service accounts, Workload Identity Federation issuers and rules) and Claude Managed Agents resources (agents, environments, vaults, skills). On Claude Models on Google Cloud and Claude Platform on AWS it covers many of these; on Claude Managed Agents on Amazon Bedrock (beta from 2026-12-01, AWS-operated and billed) it covers agents, memory stores and memories. Install with the registry source address `anthropics/anthropic`.
+**Why it matters:** agent definitions and service accounts can now live in code review and CI rather than console clicks, which helps if several environments need identical agents. It is beta, so pin the provider version.
+Source: [Claude Platform release notes](https://platform.claude.com/docs/en/release-notes/overview) · [Terraform provider docs](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform) · Added: 2026-12-07
+
 ### Provider SDKs catch up with the 30 Nov shutdowns: Anthropic Python 2.15.0 / TS 1.15.0, OpenAI Python 3.61.0 / Node 7.66.0 · 2026-11-30 🆕
 - **Anthropic** (`anthropic` 2.15.0, `@anthropic-ai/sdk` 1.15.0): the retired Claude Sonnet 4.5 model IDs are removed from the SDKs' model lists, and the docs now say which `speed` value needs the fast-mode beta header. The Python SDK also tightens argument checks in the structured-output helpers and fixes two credential bugs: a 401 now drops the cached token even with `max_retries=0`, and processes that share one login no longer keep refreshing each other's tokens. New Admin API error codes cover unconfirmed API-key requesters and cost-report size limits.
 - **OpenAI** (`openai` 3.61.0 Python, 7.66.0 Node): Evals and saved prompt references are marked deprecated in the SDK types, matching the 2026-11-30 shutdown. The Python SDK now honours a changed module-level base URL for WebSocket connections.
@@ -32,7 +37,7 @@ _Last updated: 2026-12-01_
 **Why it matters:** after upgrading, type checks flag any code that still names a Sonnet 4.5 ID or calls the Evals or stored-prompt APIs, which is the clean-up list for the 30 Nov changes. Multi-process Python workers that share a Claude login should take 2.15.0 for the token-refresh fix.
 Source: [anthropic-sdk-python CHANGELOG](https://raw.githubusercontent.com/anthropics/anthropic-sdk-python/main/CHANGELOG.md) · [anthropic-sdk-typescript CHANGELOG](https://raw.githubusercontent.com/anthropics/anthropic-sdk-typescript/main/CHANGELOG.md) · [openai-python CHANGELOG](https://raw.githubusercontent.com/openai/openai-python/main/CHANGELOG.md) · [openai-node CHANGELOG](https://raw.githubusercontent.com/openai/openai-node/main/CHANGELOG.md) · Added: 2026-12-01
 
-### Google: file slicing controls for Gemini 4 (missed earlier) · 2026-11-23 🆕
+### Google: file slicing controls for Gemini 4 (missed earlier) · 2026-11-23
 With file slicing, a request names the part of an uploaded file the model should load, and only those tokens are billed:
 - **Documents and slides:** `start_page`/`end_page`, a `resolution` (`low`, `medium` or `high`), and `content_layers` (`page_text` or `page_image`).
 - **Spreadsheets:** `sheet_index` and `visible_cells`.
@@ -42,17 +47,17 @@ It works with every Gemini 4 model and with Files API URIs. You can reuse the sa
 **Why it matters:** Skim a large PDF or workbook as text first, then load only the page you need as a high-resolution image, without splitting files yourself. Look up the exact request nesting in the docs before you code against it.
 Source: [Google blog: file slicing controls](https://blog.google/innovation-and-ai/technology/developers-tools/file-slicing-controls/) · Added: 2026-11-28
 
-### Instructor 1.18.0: strict OpenAI batch schemas, failed batch items returned, unknown tool calls raise · 2026-11-26 🆕
+### Instructor 1.18.0: strict OpenAI batch schemas, failed batch items returned, unknown tool calls raise · 2026-11-26
 Published to PyPI on 2026-11-26 (the changelog heading says 2026-09-26). Upgrade notes that change behaviour: completed batch retrieval now returns failed requests as `BatchError` records; OpenAI batch schemas use strict structured outputs, so every named field is required (use nullable fields) and arbitrary-key mappings are rejected; unknown parallel tool calls raise `ResponseParsingError` and go through your retry policy instead of being dropped; incomplete non-streaming OpenAI Responses raise `IncompleteOutputException` and aren't cached; streamed JSON over 1 MiB or 128 levels deep raises `ValueError`. Security: remote-media URLs that use IPv6 transition addresses (NAT64, 6to4, Teredo) to reach private IPv4 are rejected. New and opt-in: `Mode.DECISIONS` for typed choice, predicate and score questions, and optional custom IDs for batch requests.
 **Why it matters:** batch jobs and parallel-tool code that relied on silent drops will now see errors. Check models with defaulted fields before you upgrade OpenAI batch pipelines.
 Source: [Instructor CHANGELOG](https://raw.githubusercontent.com/567-labs/instructor/main/CHANGELOG.md) · [PyPI 1.18.0](https://pypi.org/project/instructor/1.18.0/) · Added: 2026-11-27
 
-### Anthropic: Enterprise Frontier Safeguards (beta) and storage webhooks · 2026-11-23 🆕
+### Anthropic: Enterprise Frontier Safeguards (beta) and storage webhooks · 2026-11-23
 Enterprise Frontier Safeguards (EFS) is now in beta on Claude Platform, Claude Platform on AWS and Claude Models on Google Cloud (Anthropic managed). Eligible organizations get Zero Data Retention while encrypted copies of prompts and responses ("Sealed Safety Data") are written to a bucket in their own cloud account; workspaces left on Anthropic-managed storage are not covered. Two new organization webhook events, `external_storage.failed` and `external_storage.recovered`, fire when that bucket fails or passes Anthropic's daily check.
 **Why it matters:** It is the route to ZDR-style data handling for teams that need it. If you enable it, wire up the storage webhooks, because a misconfigured bucket is now something you have to monitor.
 Source: [Claude release notes](https://platform.claude.com/docs/en/release-notes/overview) · [EFS setup guide](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/setup-console) · Added: 2026-11-24
 
-### OpenAI: `/v1/prompts`, Evals API and Agent Builder shut down 2026-11-30 🆕
+### OpenAI: `/v1/prompts`, Evals API and Agent Builder shut down 2026-11-30
 Announced on 2026-06-03, the shutdown took effect on 2026-11-30. Reusable prompt objects (`/v1/prompts`) and Agent Builder are marked deprecated, and the Evals dashboard, API and graders are listed as read-only. The deprecations page now gives these replacements:
 - **Prompts:** move prompt content into your application code (there is a migration guide).
 - **Evals:** Promptfoo. Fine-tuning graders follow the separate fine-tuning timeline.

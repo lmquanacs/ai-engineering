@@ -48,27 +48,27 @@ The benchmark has 513 tasks set in ten simulated year-long mobile "worlds". Each
 **Why it matters:** before paying for an LLM-managed memory layer, try plain embedding retrieval over stored records. Spend the effort on multi-record recall instead: test tasks that need several stored facts, and let the agent recheck live state rather than trusting memory alone.
 Source: [arXiv 2611.37136](https://arxiv.org/abs/2611.37136) · Added: 2026-12-01
 
-### Let the model compact its own context: big gains at tight budgets · NVIDIA · arXiv 2611.34147 · 2026-11-25 🆕
+### Let the model compact its own context: big gains at tight budgets · NVIDIA · arXiv 2611.34147 · 2026-11-25
 NVIDIA gave models a context API in its open-source agent harness, so the model decides when and what to compact, and compared that with harness-triggered summarisation on document research and ML-engineering tasks at budgets from 8K to 512K tokens. Models that used the API well scored higher, often with fewer input tokens: GPT 6.1 went from 21% to 56% on OfficeQA Pro v2 at a 32K budget, and Kimi improved while using up to 41% fewer input tokens. Models differed widely in how often and how hard they compacted, and prompt changes shifted the timing. Reusing the KV cache of the unchanged suffix after an edit cut prefill compute by up to 15% per request *(self-reported)*.
 **Why it matters:** if your agents run in small context windows, try exposing compaction as a tool instead of auto-summarising, and tune and evaluate it per model.
 Source: [arXiv 2611.34147](https://arxiv.org/abs/2611.34147) · Added: 2026-11-27
 
-### Memory in the prompt is still ignored, and old versions win · TASK memory · arXiv 2611.34762 · 2026-11-25 🆕
+### Memory in the prompt is still ignored, and old versions win · TASK memory · arXiv 2611.34762 · 2026-11-25
 Across five open models, even when the right memory is retrieved and placed in the prompt, the model returns to a stale fact from its weights in up to 46% of queries, applies the memory to the wrong entity in up to 24%, and, when both an old and a revised fact are stored, gives the superseded value in 53% of answers. The proposed fix combines the text note with activation steering and knowledge editing, so it needs open weights.
 **Why it matters:** with API models you can still act on the finding: overwrite or delete superseded facts instead of appending revisions, and test that answers actually use the stored memory rather than assuming retrieval is enough.
 Source: [arXiv 2611.34762](https://arxiv.org/abs/2611.34762) · Added: 2026-11-27
 
-### Anthropic: the components of agent memory, and "dreaming" · 2026-11-06 (missed earlier) 🆕
+### Anthropic: the components of agent memory, and "dreaming" · 2026-11-06 (missed earlier)
 Anthropic's write-up of its agent-memory evals. Telling Claude what a memory folder is for, but not how to use it, worked best for recent models; a fixed rule such as "record only failures" removed much of the gain for Opus 5 and Opus 4.7, while older models (Sonnet 4.6) needed explicit prompting to read memory before answering. "Dreaming" is an offline pass in which the agent checks its notes against the original transcripts, corrects wrong notes, builds linked wiki pages and promotes key notes into what loads at session start. On a 350,000-file internal corpus, wiki plus search scored 61% against 53% for search alone and used about 20,000 fewer tokens per question; on multi-document merger questions the wiki scored 87% against 73%, but it gave no clear gain where one document held the answer *(self-reported)*.
 **Why it matters:** For memory files (including `CLAUDE.md`/`AGENTS.md`-style notes), state the purpose and let strong models judge salience instead of prescribing rules. Add a periodic pass that re-checks notes against transcripts, and build a linked summary layer only for corpora where answers span several documents.
 Source: [Anthropic Engineering: The components of agent memory](https://www.anthropic.com/research/components-of-agent-memory) · Added: 2026-11-26
 
-### Keep past attempts addressable, not summarised; delete unused lessons · arXiv 2611.28244 · 2026-11-20 🆕
+### Keep past attempts addressable, not summarised; delete unused lessons · arXiv 2611.28244 · 2026-11-20
 This ablation of long-running "autoresearch" harnesses on MLE-Bench and KernelBench, using gpt-oss-120b and two GPT-6 models, tested what agents keep from earlier attempts. Keeping individually retrievable records beat a rolling summary, and context folding did best in all six settings, up to 19.2% above a recency-truncation baseline. For skills and lessons, deleting ones that kept going unused beat merging them or promoting them to standing rules *(self-reported)*.
 **Why it matters:** For long agent loops, keep per-attempt records the agent can reopen instead of one ever-growing summary, and prune lessons that never get used before they pile up in `CLAUDE.md`/`AGENTS.md`-style files.
 Source: [arXiv 2611.28244](https://arxiv.org/abs/2611.28244) · Added: 2026-11-25
 
-### Compress for a small agent model, cache-friendly: DMC-5 · arXiv 2611.30412 · 2026-11-23 🆕
+### Compress for a small agent model, cache-friendly: DMC-5 · arXiv 2611.30412 · 2026-11-23
 A general model maintains an append-only log of the full trajectory (so its own prefix stays cacheable), and a specialised agent model acts on a compact view: the compressed history plus recent raw steps, with tool-execution state protected from lossy compression. On AppWorld, OfficeBench and a QA set, the authors report 38.5–57.0% less agent input, 14.5–28.0% lower end-to-end cost and 78–85% compressor cache hits, with task scores 1.0–5.8% higher than no compression *(self-reported)*.
 **Why it matters:** This is a pattern for agents built on fine-tuned or self-hosted models that lack cached-input discounts. It also avoids [the prefix-caching cost trap](#-latest-evidence) by never rewriting the compressor's own history.
 Source: [arXiv 2611.30412](https://arxiv.org/abs/2611.30412) · Added: 2026-11-25

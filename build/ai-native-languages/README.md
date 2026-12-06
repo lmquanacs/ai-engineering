@@ -1,6 +1,6 @@
 # AI-native programming languages
 
-_Last updated: 2026-11-23_
+_Last updated: 2026-12-07_
 
 > Languages designed with LLMs and agents as primary users, and the essays arguing about whether we need them. All of these are experimental. Watch them; don't ship production code in them.
 
@@ -13,6 +13,11 @@ pip install jaclang
 ```
 **Why it matters:** It is the most complete test so far of making LLM calls a language primitive rather than a library call. The paper also shows speculative execution and service partitioning applied through configuration alone, which a plain SDK can't do because it can't see the workflow.
 Sources: [arXiv 2611.21298: *Agent-Native by Design*](https://arxiv.org/abs/2611.21298) · [jaseci-labs/jaseci](https://github.com/jaseci-labs/jaseci) · [PyPI: jaclang](https://pypi.org/project/jaclang) · [The Register (2026-10-23)](https://www.theregister.com/devops/2026/10/23/michigan-prof-creates-python-like-jac-language-for-ai-agents/5305110) · Added: 2026-11-23
+
+### Truss · Bret Taylor · contracts and proofs for agent-written code 🆕
+A prototype language, released 2026-12-02 under Apache-2.0 at `finiteloop/truss`, built on the premise that agents write most code. Packages are defined by contracts that state data structures and functions together with formally verified behaviour. A provider has to supply a proof that it satisfies the contract, and anything that depends on it checks the proof instead of re-verifying the code. The standard library ships verified examples such as sort, SHA-256, CRC-32, ZIP extraction and HTTP response framing. Taylor calls it "just a prototype" meant to start a conversation.
+**Why it matters:** it bets on proof-carrying dependencies as the way to trust code nobody reads, the opposite end of the design space from Zero's JSON diagnostics. I could not open the repository, so there is no install command or implementation detail here yet.
+Sources: [AI Weekly](https://aiweekly.co/alerts/bret-taylor-open-sources-truss-a-programming-language-designed-around-agent) · [Emergent](https://emergent.sh/news/truss-bret-taylor-s-language-agent-written) · Added: 2026-12-07
 
 ### Zero · Vercel Labs · systems language for agents
 An experimental systems language whose toolchain talks to agents: every diagnostic is structured JSON with stable repair IDs and fix plans. Agents query and patch a **semantic program graph** instead of editing raw text, and the compiler checks every change. Native binaries are under 10 KiB. The design prefers one obvious way to write each thing ("regularity over syntax"). Apache-2.0, pre-1.0, breaking changes expected.

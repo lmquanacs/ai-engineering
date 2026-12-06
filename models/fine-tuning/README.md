@@ -35,32 +35,32 @@ OpenAI's deprecations page now says no organization can create new self-serve fi
 **Why it matters:** you have about two weeks for any last OpenAI training runs. Fine-tunes on `gpt-5*` and `o3` bases also stop with their base models on 2026-12-11 ([LLM news](../news/README.md)). For new work, plan on LoRA or RL over open weights with the tools above, or a hosted trainer such as Together Post-Training or Tinker.
 Source: [OpenAI deprecations: self-serve fine-tuning update](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning) · [OpenAI pricing](https://developers.openai.com/api/docs/pricing) · read 2026-11-30 · Added: 2026-11-30
 
-### Training multi-agent teams with GRPO on two GPUs · Hugging Face "Swarms, Flocks, Gangs" · 2026-11-26 🆕
+### Training multi-agent teams with GRPO on two GPUs · Hugging Face "Swarms, Flocks, Gangs" · 2026-11-26
 The first post in a Hugging Face series trains four agents that share one model with a team reward, using the TRL example `examples/async_grpo_s3_aggregation` on Hugging Face Jobs. The run takes about five hours on two H200s, roughly $50. Training success rose from 6.6% to 82.3% over 75 steps, the team solved 26 of 32 held-out problems, and it used 37.4% fewer tokens per attempt *(self-reported)*. The post's script falls back to a TRL pull request if the example isn't on `main` yet.
 **Why it matters:** a cheap, reproducible starting point if you want to test whether training (rather than prompting) makes a multi-agent setup worth its cost. The post also asks the right control question: did cooperation help, or did you just spend more tokens?
 Source: [Hugging Face blog](https://huggingface.co/blog/training-swarms) · Added: 2026-11-27
 
-### Nemotron 3.5 Parse: open synthetic document datasets and the SFT → GRPO recipe · 2026-11-26 🆕
+### Nemotron 3.5 Parse: open synthetic document datasets and the SFT → GRPO recipe · 2026-11-26
 NVIDIA published the data and method behind its document parser: synthetic chart, table and multilingual-OCR datasets on Hugging Face (`nvidia/Synthetic-Charts-V1`, `nvidia/Synthetic-Tables-V1`, `nvidia/OCR-Synthetic-Multilingual-v2`), and a recipe of SFT followed by RL with verifiable rewards using GRPO. The rewards score extraction quality and penalise repetition loops. On development checkpoints, loop-flagged pages fell from 126 to 29 and the overall score rose from 66.24 to 71.38 *(self-reported)*. The parser model itself is covered in [RAG & retrieval](../../architecture/rag-and-retrieval/README.md).
 **Why it matters:** if an open parser fails on your document types, this is a template for adapting it: synthetic pages for SFT, then GRPO with rewards that check structure and stop looping. Check each dataset's licence on its card before you train on it.
 Source: [Hugging Face blog](https://huggingface.co/blog/nvidia/building-on-nemotron-35-parse-open-data-fine-tunin) · [Synthetic-Charts-V1](https://huggingface.co/datasets/nvidia/Synthetic-Charts-V1) · Added: 2026-11-27
 
-### TRL 1.19.0: multi-teacher distillation, packed SFT fix for SDPA · 2026-11-25 🆕
+### TRL 1.19.0: multi-teacher distillation, packed SFT fix for SDPA · 2026-11-25
 `DistillationTrainer` can now take a dict of teacher models, and a `teacher_id` column picks the teacher for each example. It also accepts an `environment_factory`, so you can distil against stateful environments. In SFT with BFD packing, packed examples now stay as separate rows, so SDPA attention no longer spans the whole packed batch. The release notes say this roughly halves step time, and flash-attention runs are unaffected *(self-reported)*.
 **Why it matters:** If you pack SFT data on SDPA (no flash attention), upgrade for the speed-up and re-run a short eval to compare against your earlier checkpoints. Routing each example to its own teacher makes it easier to distil several specialist models into one student. No breaking changes are listed.
 Source: [PyPI trl 1.19.0](https://pypi.org/project/trl/) · [release notes (releases.sh mirror)](https://releases.sh/hugging-face/fine-tuning) · [release PR #8587](https://github.com/huggingface/trl/pull/8587) · Added: 2026-11-26
 
-### PEFT 0.22.0: Python 3.11+, stricter `modules_to_save`, new PaCA method · 2026-11-19 🆕
+### PEFT 0.22.0: Python 3.11+, stricter `modules_to_save`, new PaCA method · 2026-11-19
 PEFT now needs Python 3.11 or newer. The release adds PaCA (Partial Connection Adaptation), which tunes selected input columns of the existing weights instead of adding adapter layers, plus Astra and NoRA initialisations for LoRA. Two changes can break existing setups. `modules_to_save` now matches whole sub-module names rather than suffixes. A fix to the OFT Conv2d forward pass can also change outputs from existing Conv2d OFT checkpoints. 0.21.3 (2026-11-13) made `save_pretrained` on tensor-parallel (DTensor) models gather only the adapter weights.
 **Why it matters:** Pin `peft<0.22` on Python 3.10 images. Before upgrading, check that `modules_to_save` still selects the modules you expect, because a suffix that used to match may now match nothing.
 Source: [PyPI peft 0.22.0](https://pypi.org/project/peft/) · [release notes (releases.sh mirror)](https://releases.sh/hugging-face/peft) · Added: 2026-11-25
 
-### Together Post-Training: hosted SFT and RL on open models · 2026-10-19 (missed earlier) 🆕
+### Together Post-Training: hosted SFT and RL on open models · 2026-10-19 (missed earlier)
 Together's managed trainer runs SFT and RL, with built-in cross-entropy, GRPO, CISPO and DPPO losses. You can also compute a custom loss locally and send the gradients. It supports LoRA, including several adapters sharing one GPU, and full-weight training for selected models. Launch models were Muse Spark Open, GLM 5.3, Kimi K3 and Qwen 3.8-27B. Together says moving from Tinker takes a one-line import change, and trained checkpoints can be served as merged FP4. Pricing was discounted to $9 per B200 GPU-hour for the first eight weeks after launch.
 **Why it matters:** It is another managed option alongside Tinker for RL on large open MoE models without running your own cluster. Check that FP4 serving of your checkpoint matches your evals.
 Source: [Together blog](https://together.ai/blog/together-post-training) · Added: 2026-11-25
 
-### TOUMAII: 4.5M tool-calling preference pairs for DPO · arXiv 2611.26722 · Nov 2026 🆕
+### TOUMAII: 4.5M tool-calling preference pairs for DPO · arXiv 2611.26722 · Nov 2026
 A preference dataset of about 4.5M validated pairs built from the Toucan-1.5M tool-use conversations, covering single- and multi-turn, parallel and sequential function calls, plus TOUMAII-Gen, a pipeline that turns any tool-calling SFT set into preference pairs based on the mistakes models actually make. A 3B model trained with DPO on it performed on par with other high-quality tool-calling preference sets *(self-reported)*. A smaller ToolACE-derived set shows the generator works on other sources. The poster page doesn't state a licence for the new data or code; check before commercial use.
 **Why it matters:** If your SFT'd small model still mis-calls tools, this gives you ready DPO data, or a way to make pairs from your own SFT traces.
 Source: [arXiv 2611.26722](https://arxiv.org/abs/2611.26722) · [NeurIPS 2026 workshop poster](https://neurips.cc/virtual/2026/160067) · [toumaii-gen code](https://github.com/toumaii/toumaii-gen) · Added: 2026-11-24

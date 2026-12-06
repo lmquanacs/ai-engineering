@@ -31,27 +31,27 @@ A reproducibility study across 14 datasets (TREC DL, BEIR and the reasoning-heav
 **Why it matters:** if you rerank by asking an LLM to choose from a long list, test pointwise graded scoring on the same candidates, especially for corpora where many passages are only slightly relevant. It is also the style that cheaper probability-returning models can serve.
 Source: [arXiv 2611.37664](https://arxiv.org/abs/2611.37664) · Added: 2026-12-01
 
-### weaviate-client 4.25.0: Weaviate 1.41 support, with breaking removals · 2026-11-26 🆕
+### weaviate-client 4.25.0: Weaviate 1.41 support, with breaking removals · 2026-11-26
 The Python client release for Weaviate 1.41 adds `rescore_factor` for PQ, BQ, SQ and RQ quantizers (and `rescore_limit` for PQ), rerankers that score objects by the probability they satisfy the query (`Configure.Reranker.typesafeai()` and `.openai()`), expiring DB users, and a previewable replica scale plan. It also breaks things. It drops Python 3.10 and servers older than 1.32 (connecting raises `WeaviateStartUpError` even with `skip_init_checks=True`). The legacy GraphQL aggregation path and the `weaviate.gql` module are gone, so aggregations always use gRPC. The deprecated PaLM vectorizer helpers are removed too.
 **Why it matters:** pin `weaviate-client<4.25` if you still run Python 3.10 or a pre-1.32 server, and search your code for `weaviate.gql` and `palm(` before upgrading. The Weaviate 1.41 server itself still has no published highlights, and the docs table lists no client versions for it yet.
 Source: [weaviate-client changelog](https://weaviate-python-client.readthedocs.io/en/latest/changelog.html) · [PyPI](https://pypi.org/project/weaviate-client/4.25.0/) · Added: 2026-11-28
 
-### Train a small model to write chunk context prefixes · ConTra · arXiv 2611.34366 · 2026-11-25 🆕
+### Train a small model to write chunk context prefixes · ConTra · arXiv 2611.34366 · 2026-11-25
 Contextual retrieval adds a short "where this chunk comes from" prefix to each chunk before indexing. ConTra trains a small prefix writer with reinforcement learning, rewarded by frozen embedding and reranking models plus fact and length checks. The authors report that ConTra-2B beat a prompted 9B model using Anthropic's contextual-retrieval method, and the PPLX-4B contextual encoder, by up to 3.15 points on ConTEB and their new RealContextBench. It also indexed short documents 7.74× and 2.15× as fast, and was less thrown by distracting text than a prompted 2B model *(self-reported)*. Code, data and models: `SStan1/ConTra`.
 **Why it matters:** prefixes help both vector search and text rerankers, which vector-only context encoders don't. A small trained prefix writer could make contextual retrieval cheap enough to re-index often. Compare it with your current prompted prefixes on your own queries.
 Source: [arXiv 2611.34366](https://arxiv.org/abs/2611.34366) · Added: 2026-11-28
 
-### Cheap cacheable scorers in front of your reranker · arXiv 2611.33844 🆕
+### Cheap cacheable scorers in front of your reranker · arXiv 2611.33844
 The paper composes rerankers of different kinds (lexical, single-vector, late-interaction, cross-encoder) without training them together. Putting two lightweight scorers with cacheable passage representations in front of a CrossEncoder or Provence raised answer accuracy on NoLiMa 32K with Gemma by 4.02–9.43 points and made online pruning 1.57–1.88× faster. Fusing one with ColBERTv2 via reciprocal rank fusion gave +4.60 points at 1.36× speed. The gains depended on the reader and the pairing, and a cascade could beat its final reranker yet lose to its coarse first stage alone *(self-reported)*.
 **Why it matters:** a two-stage rerank can be both faster and more accurate, but only measure it with stage-removal ablations: test each stage alone as well as the full cascade.
 Source: [arXiv 2611.33844](https://arxiv.org/abs/2611.33844) · Added: 2026-11-27
 
-### Run agentic RAG evals more than once · arXiv 2611.31266 🆕
+### Run agentic RAG evals more than once · arXiv 2611.31266
 A study of a deployed agentic RAG system for product-documentation questions ran each of 739 questions ten times. The correct page was retrieved in at least one run 69.4% of the time but in all ten runs only 50.9% of the time. Retrieval caused most run-to-run divergence (43.9%), and the number of parallel searches the agent chose at its first step alone explained 20.1% of divergent pairs, while answers stayed similar in meaning (BERTScore 0.90) *(self-reported; NeurIPS 2026 workshop paper)*.
 **Why it matters:** A single-run retrieval score overstates how reliable an agentic RAG system is. Report "found in every run" alongside "found in any run", and consider fixing or bounding the agent's first search fan-out.
 Source: [arXiv 2611.31266](https://arxiv.org/abs/2611.31266) · Added: 2026-11-26
 
-### SOARS: a fast model reranks inside the search loop · arXiv 2611.32917 · 2026-11-24 🆕
+### SOARS: a fast model reranks inside the search loop · arXiv 2611.32917 · 2026-11-24
 A training-free method for deep-search agents: at each step a fast "System One" model picks the relevant passages from long documents and reranks candidates in one call, using both the original question and the agent's sub-query. Across six backbones on BrowseComp-Plus and WebShaper, the authors report better accuracy and evidence recall with fewer search calls; on BrowseComp-Plus GPT-5.4 Mini went from 73.9% to 84.7% while search calls fell from 23 to 14 *(self-reported)*.
 **Why it matters:** If your agent calls search many times, a cheap per-step rerank that also sees the original question can cut both steps and cost; a full cross-encoder at every step is often too slow.
 Source: [arXiv 2611.32917](https://arxiv.org/abs/2611.32917) · Added: 2026-11-26
@@ -69,7 +69,7 @@ Also checked (no notes worth an entry): Qdrant 1.20.1/1.20.2 patch images, Weavi
 
 ## 🔎 Retrieval models (embeddings, rerankers, parsers)
 
-### EmbeddingGemma 2 · open multimodal embeddings · 2026-10-06 🆕
+### EmbeddingGemma 2 · open multimodal embeddings · 2026-10-06
 Google's open embedding model (740M parameters, built on Gemma 4) maps text, code, images, video and audio into one vector space; text-only use needs as little as 270M because the vision and audio encoders are optional. It has an 8K-token context and 768-dimensional vectors that can be truncated to 512, 256 or 128 (Matryoshka). Google reports MTEB Code rising from 68.76 to 78.68 over the first EmbeddingGemma *(self-reported)*. Licence: Apache 2.0. Weights are on Hugging Face (`google/embeddinggemma-2`) and Kaggle, and run in sentence-transformers, vLLM, SGLang, Ollama, llama.cpp and transformers.js; Vertex AI availability is "coming soon". The technical report followed on 2026-11-17.
 **Why it matters:** A commercially usable, self-hostable model for multimodal RAG that is small enough for CPUs and phones. Benchmark it against your current embedder on your own queries before re-indexing.
 Sources: [Google blog: EmbeddingGemma 2](https://blog.google/innovation-and-ai/technology/developers-tools/embeddinggemma-2/) · [Technical report overview](https://blog.google/innovation-and-ai/technology/developers-tools/embeddinggemma-2-technical-report/) · Added: 2026-11-24

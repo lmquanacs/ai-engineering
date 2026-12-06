@@ -28,7 +28,7 @@ Sources: [Z.ai GLM-5.3](https://docs.z.ai/guides/llm/glm-5.3.md) · [Z.ai API in
 
 ## ⭐ Start here
 
-### Run Claude Code on an open model · Anthropic-compatible endpoints 🆕
+### Run Claude Code on an open model · Anthropic-compatible endpoints
 All six labs now offer an Anthropic Messages-compatible base URL (see the table). You point `ANTHROPIC_BASE_URL` at it and supply that lab's key. DeepSeek also remaps any model name starting with `claude`: `claude-opus*` goes to `deepseek-v4-pro`, other `claude*` names go to `deepseek-flash`, and any other unknown name returns a 400 error.
 **Why it matters:** You can try a cheaper open model inside the agent you already use, without new tooling. Run your own evals first, because tool-use quality varies, and set model names explicitly so a silent remap doesn't fool you.
 ```bash
@@ -37,17 +37,17 @@ export ANTHROPIC_API_KEY=<your DeepSeek key>
 ```
 Source: [DeepSeek Anthropic API](https://api-docs.deepseek.com/guides/anthropic_api.md) · [Kimi Messages API](https://platform.kimi.ai/docs/api/messages.md) · [Z.ai quick start](https://docs.z.ai/devpack/quick-start.md) · Added: 2026-11-24
 
-### Coding plans: flat-rate subscriptions for coding agents 🆕
+### Coding plans: flat-rate subscriptions for coding agents
 Z.ai (GLM Coding Plan), Moonshot (Kimi Code), Alibaba (Model Studio Coding Plan), MiniMax (M Plan, keys start `sk-cp-`) and Xiaomi (MiMo Token Plan) all sell coding subscriptions. Each has its **own key and base URL**: for example `https://api.kimi.ai/coding/` (overseas, Anthropic format), `https://coding-intl.dashscope.aliyuncs.com/apps/anthropic` and `https://token-plan-cn.xiaomimimo.com/anthropic`. Z.ai says its plan is only for officially supported tools. Kimi Code exposes plan-specific IDs such as `k3.1-pro` and `kimi-for-coding`, which differ from the platform's `kimi-k3.1-pro`.
 **Why it matters:** For heavy agent use, a plan is often cheaper than per-token billing. The most common failure is a 401 from pairing a plan key with the pay-as-you-go URL (or the reverse), and Alibaba's docs warn about exactly this. Check each plan's terms before you use it from CI or a shared service.
 Source: [Z.ai GLM Coding Plan](https://docs.z.ai/devpack/quick-start.md) · [Kimi Code docs](https://www.kimi.com/code/docs/en/) · [Model Studio Coding Plan for Claude Code](https://www.alibabacloud.com/help/en/model-studio/claude-code-coding-plan) · [MiniMax other tools](https://platform.minimax.io/docs/token-plan/other-tools.md) · [MiMo first API call](https://mimo.mi.com/docs/en-US/quick-start/summary/first-api-call) · Added: 2026-11-24
 
-### One key, many hosts · Vercel AI Gateway and OpenRouter 🆕
+### One key, many hosts · Vercel AI Gateway and OpenRouter
 Both routers spread a model across many hosts and show per-host price and throughput on their model pages. Each model page also lists the release date and pricing. AI Gateway also speaks the Anthropic Messages API at `https://ai-gateway.vercel.sh`, so Claude Code can use any Gateway model. Provider `order`/`only` and Zero Data Retention routing are set through `providerOptions`.
 **Why it matters:** You get fallback across hosts and one bill, and you can require ZDR hosts. Routers resolve unversioned IDs differently (see the DeepSeek note above), so pin dated IDs. Restrict routing to the hosts and precisions you have tested.
 Source: [AI Gateway Anthropic API](https://vercel.com/docs/ai-gateway/sdks-and-apis/anthropic-messages-api) · [OpenRouter GLM-5.3 providers](https://openrouter.ai/z-ai/glm-5.3/providers) · Added: 2026-11-24
 
-### Same model, different precision: check FP4 vs FP8 before you switch hosts 🆕
+### Same model, different precision: check FP4 vs FP8 before you switch hosts
 Hosts often serve open weights quantised. DeepInfra and Together list GLM-5.3 as FP4. Baseten lists FP4 for its standard GLM-5.3 endpoint on OpenRouter and FP8 for its "Fast" endpoint. DeepInfra serves DeepSeek-V4-Pro and MiMo-V2.6-Pro as FP8. Kimi K3.1 Pro on Fireworks and DeepInfra uses MXFP4 weights trained that way (quantisation-aware), which those pages describe as the model's design.
 **Why it matters:** A cheaper or faster endpoint may score differently from the lab's API. Artificial Analysis lists each GLM-5.3 endpoint separately, FP4 variants included. Re-run your evals when you change hosts, not only when you change models.
 Source: [Artificial Analysis: GLM-5.3 providers](https://artificialanalysis.ai/models/glm-5-3/providers) · [DeepInfra GLM-5.3](https://deepinfra.com/zai-org/GLM-5.3) · [Fireworks Kimi K3.1 Pro](https://fireworks.ai/models/fireworks/kimi-k3p1-pro) · Added: 2026-11-24
@@ -67,17 +67,17 @@ More libraries: [Libraries](../../build/libraries/README.md).
 
 <!-- newest first -->
 
-### `qwen4-max-preview` retired: the ID now routes to Qwen4-Max at the full price · 2026-11-25 (missed earlier) 🆕
+### `qwen4-max-preview` retired: the ID now routes to Qwen4-Max at the full price · 2026-11-25 (missed earlier)
 Alibaba Model Studio retired `qwen4-max-preview` (Token Plan) on 2026-11-25. Requests to the old ID are now routed to Qwen4-Max and billed at the standard `qwen4-max` rate, so the preview's limited-time discount is gone. The same page shows `qwen4-max` added in the US (Virginia) region on 2026-11-20. It also lists a new `decision-model`, for classification, yes/no and scoring with probability outputs, in Singapore and Virginia (11-25) and Beijing (11-26).
 **Why it matters:** if you still send the preview ID, your bill went up without any error. Switch to `qwen4-max` explicitly and re-check your budget. US-based teams can now call Qwen4-Max in Virginia. The "Who serves what" table is unchanged.
 Source: [Model Studio: model releases and updates](https://www.alibabacloud.com/help/en/model-studio/newly-released-models) · read 2026-11-29 · Added: 2026-11-29
 
-### DeepSeek V4.1 Flash reaches AI Gateway and OpenRouter under dated IDs · table refresh 🆕
+### DeepSeek V4.1 Flash reaches AI Gateway and OpenRouter under dated IDs · table refresh
 The routers now list DeepSeek's current Flash model, so the last "not confirmed" Gateway cell is filled. AI Gateway's model list has `deepseek/deepseek-v4.1-flash` and the dated `deepseek/deepseek-v4.1-flash-1017`, plus `-fast` and `-1017-ultrafast` variants. OpenRouter lists `deepseek/deepseek-v4.1-flash` and `deepseek/deepseek-v4.1-flash-1017`. Other table fixes today: DeepSeek's own pricing page now confirms the OpenAI-format base URL `https://api.deepseek.com`, and says the legacy names `deepseek-v4-flash` and `deepseek-v4-flash-vision-exp` are served by V4.1-Flash-1017 at the Flash price. The AI SDK has an official `@ai-sdk/alibaba` provider for Qwen. AI Gateway also carries `moonshotai/kimi-k3.1-pro-highspeed`.
 **Why it matters:** first-party `deepseek-flash` has meant the 1017 weights since 2026-10-17, so pin `-1017` on a router if you compare results against DeepSeek's API. If you still send `deepseek-v4-flash`, switch to `deepseek-flash` before the legacy name is dropped.
 Source: [AI Gateway models API](https://ai-gateway.vercel.sh/v1/models) · [OpenRouter models API](https://openrouter.ai/api/v1/models) · [DeepSeek pricing](https://api-docs.deepseek.com/quick_start/pricing) · [`@ai-sdk/alibaba` on npm](https://www.npmjs.com/package/@ai-sdk/alibaba) · read 2026-11-27 · Added: 2026-11-27
 
-### GLM-5.4 ships on the GLM Coding Plan first; API comes later · 2026-11-23 🆕
+### GLM-5.4 ships on the GLM Coding Plan first; API comes later · 2026-11-23
 Z.ai's newest model is available on all GLM Coding Plan tiers (Lite, Pro, Max), with 1M context and 128K max output. Its pay-as-you-go Model API will follow "upon completion of the security assessment", with no date given. In coding tools, use `glm-5.4`, or `glm-5.4[1m]` for the full 1M window. Weekly-quota plans get 1.5× their GLM-5.3 quota, and Z.ai quotes up to 200 tok/s off-peak and 70–80 tok/s at peak *(self-reported)*. As of 2026-11-28 there is still no pay-as-you-go API: Z.ai's GLM-5.4 page still says the Model API waits on the security assessment, its pages don't mention open weights, and no `glm-5.4` listing exists on OpenRouter, AI Gateway, DeepInfra, Fireworks, Together, Baseten or Hugging Face (`zai-org`). The GLM-5.4 page now describes the model as about 750B parameters, built by looping 28 layers of the GLM-5 base twice, with video, image, text and file input *(self-reported)*.
 **Why it matters:** Coding-plan users can switch now. API, router and third-party-host users stay on `glm-5.3` until the API and weights land. If Claude Code says the `[1m]` model doesn't exist, update Claude Code. Confirm the switch with `/status`.
 ```json
@@ -92,7 +92,7 @@ Z.ai's newest model is available on all GLM Coding Plan tiers (Lite, Pro, Max), 
 ```
 Source: [Z.ai GLM Coding Plan: latest model](https://docs.z.ai/devpack/latest-model.md) · [Z.ai GLM-5.4](https://docs.z.ai/guides/llm/glm-5.4.md) · [Z.ai model guide](https://docs.z.ai/guides/llm) · [OpenRouter Z.ai models](https://openrouter.ai/~z-ai) · release date from [benchlm.ai tracker](https://benchlm.ai/model-updates) · Added: 2026-11-25
 
-### Together Link: open models inside Claude Code, Codex and OpenCode (beta) · 2026-10-05 (missed earlier) 🆕
+### Together Link: open models inside Claude Code, Codex and OpenCode (beta) · 2026-10-05 (missed earlier)
 A launcher that points Claude Code, Codex CLI, OpenCode, Pi and the Claude and ChatGPT desktop apps at Together-hosted models without editing your own config files. It offers an "Auto" router plus Kimi K3, GLM 5.3, DeepSeek V4.1 Flash and Qwen 3.8, billed at Together's serverless rates. It needs a Together API key. An optional Anthropic key lets Auto send hard Claude Code requests to Claude Opus, billed to your Anthropic account. It is in beta, so commands and the model list may change.
 **Why it matters:** It is the quickest way to A/B an open model in the agent you already use. Auto routing can quietly send work to Opus if you add an Anthropic key, so leave that key out if you want only open models.
 ```bash

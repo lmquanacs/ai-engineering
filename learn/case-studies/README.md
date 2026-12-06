@@ -1,19 +1,14 @@
 # Production case studies & postmortems
 
-_Last updated: 2026-11-30 · Cadence: weekly (Mondays), plus anything exceptional_
+_Last updated: 2026-12-07 · Cadence: weekly (Mondays), plus anything exceptional_
 
 > How real teams shipped agents and what broke. Patterns that survived real traffic are worth more than launch posts. Each entry lists the lessons that carry over to your own work.
 
 ## 📚 Learn this week
 
-**[Anthropic: migrating our Messages API to Rust](https://www.anthropic.com/research/migrating-api-to-rust)** (2026-11-25): Claude wrote a first Rust version of the API's core request path in about a week, so the hard part was proving it matched the Python service. That service kept changing, model replies are nondeterministic, and engineers couldn't read customer requests. In April the Rust build passed about 98% of tests, yet only about a quarter of inputs matched on shadowed production traffic. An audit of the ported tests also found more than 100 weakened assertions. The fix was to make production the oracle. The model runs once and its output is replayed through both versions, each step is compared at checkpoints, and every difference is logged as a text-free "fingerprint" (step, prompt piece, first differing byte, lengths). Agents worked in three loops:
-- **Inner:** agents reproduced and fixed each fingerprint in a sandbox, where checks took under a second.
-- **Outer:** fixes passed PR review, then deployed builds were compared on shadowed traffic.
-- **Memory:** reviewers' corrections became CLAUDE.md rules, lints, tests and a merge check that keeps Python and Rust in step.
+**[Stripe: evals for coding agents building Stripe integrations](https://stripe.dev/blog/stripe-integration-evals-methodology)** (2026-11-19): code that passes its tests can still call the API wrongly, so Stripe graded the integration itself. An LLM plays a developer with hidden needs across 69 scenarios, and each MUST/SHOULD criterion is scored from the transcript and the workspace. Strict grading cut the average from 78.1% to 29.4%, so the soft average was hiding most last-mile failures. Read it if you ship an SDK, plugin or docs that agents use: it shows how to build the eval, which numbers to report (strict and soft), and how giving agents authoritative docs cut outdated-parameter errors from 7% to 1.3% *(self-reported)*. Full lessons below. → [Evals & observability](../../architecture/evals-and-observability/README.md)
 
-Public traffic moved to Rust in September 2026, with about 70% less CPU per request and about 20% lower median time to first token *(self-reported)*. Read it for the lesson that "verification, not generation, had become the bottleneck", and for the reviewer who rejected a fix that passed the verifier but would have been thrown away before launch. Numbers: [Successful projects](../successful-projects/README.md). Added: 2026-11-30
-
-**Previous picks:** [Anthropic: an update on recent Claude Code quality reports](https://www.anthropic.com/research/april-23-postmortem) (week of 2026-11-23) · [Anthropic: harness design for long-running apps](https://www.anthropic.com/research/harness-design-long-running-apps) (week of 2026-11-18)
+**Previous picks:** [Anthropic: migrating our Messages API to Rust](https://www.anthropic.com/research/migrating-api-to-rust) (week of 2026-11-30) · [Anthropic: an update on recent Claude Code quality reports](https://www.anthropic.com/research/april-23-postmortem) (week of 2026-11-23) · [Anthropic: harness design for long-running apps](https://www.anthropic.com/research/harness-design-long-running-apps) (week of 2026-11-18)
 
 ---
 
@@ -28,6 +23,15 @@ About 30 engineers, working in pairs that each owned a product area on both plat
 - **Size work to what a human can review:** agents review every PR first against the architecture guidelines, a PR is one small checkpoint covering both platforms, and a human decides last. Each day an agent turned that day's review comments into skill and architecture.md updates.
 - **Expect the bottleneck to move:** laptops (hence remote dev environments for agents), then review, merging and duplicate bug fixes, which pod ownership of areas handles better than tickets.
 Source: [Shopify Engineering](https://shopify.engineering/shopify-app-rebuild) · [Reflex architecture](https://shopify.engineering/reflex) · Added: 2026-11-30 · Results: [Successful projects](../successful-projects/README.md)
+
+### Anthropic · migrating the Messages API from Python to Rust · 2026-11-25
+Claude wrote a first Rust version of the API's core request path in about a week, so proving it matched the Python service was the hard part. Tests passed about 98% in April, yet only about a quarter of shadowed production inputs matched, and an audit found 100+ weakened assertions in the ported tests. The fix made production the oracle: replay the model's output through both versions, compare at checkpoints, and log each difference as a text-free fingerprint. Public traffic moved to Rust in September 2026, with about 70% less CPU per request and about 20% lower median time to first token *(self-reported)*.
+**Lessons:**
+- **Inner loop:** agents reproduce and fix each fingerprint in a sandbox where checks take under a second.
+- **Outer loop:** fixes pass PR review, then deployed builds are compared on shadowed traffic.
+- **Memory loop:** reviewers' corrections become CLAUDE.md rules, lints, tests and a merge check keeping both versions in step.
+- Verification, not generation, was the bottleneck, and one fix that passed the verifier was still rejected in review.
+Source: [Anthropic engineering](https://www.anthropic.com/research/migrating-api-to-rust) · Added: 2026-11-23 · Results: [Successful projects](../successful-projects/README.md)
 
 ### OpenAI · Performance Factory: agents that investigate performance regressions · 2026-11-19
 A cloud system of Codex workflows. A performance alert opens a task, one agent investigates the root cause, a separate adversarial session tries to disprove the diagnosis, an agent proposes a fix as a PR for an engineer to review, and an agent checks recovery after deploy. Over a little more than three months it tracked more than 1,700 investigations and root-caused more than 600. In a manual review of 100 suggestions, 70% were graded accurate *(self-reported)*.

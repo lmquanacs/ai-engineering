@@ -1,6 +1,6 @@
 # LLM news: models, trends, techniques
 
-_Last updated: 2026-12-01 · This page keeps about 30 days; older items move to [archive/](archive/)_
+_Last updated: 2026-12-07 · This page keeps about 30 days; older items move to [archive/](archive/)_
 
 > Only what changes a builder's decision. Every model row carries its **API ID** and a primary source. Benchmark numbers are vendor claims unless marked otherwise.
 
@@ -8,8 +8,6 @@ _Last updated: 2026-12-01 · This page keeps about 30 days; older items move to 
 
 | Deadline | What | Do this |
 |---|---|---|
-| **2026-12-01** (today) | Gemini 4 Carbon (`gemini-4-carbon`) and Gemini 4 Argon (`gemini-4-argon`) introductory pricing ends: $2/$10 → $4/$20 per 1M in/out. Vertex pricing, re-read 2026-12-01, still lists $2/$10 "through November 30, 2026" and $4/$20 from December 1 | Re-budget December now, or move agentic coding to `gemini-4-neon` ($3/$15) if your evals allow. Full details are in [Inference & cost](../cost-and-serving/README.md). ([Google pricing](https://aistudio.google.com/docs/pricing) · [Vertex pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing)) |
-| **2026-12-01** (today) | OpenAI shuts down `gpt-image-1-mini`, `gpt-image-1.5`, `gpt-image-1.5-2025-12-16` and `chatgpt-image-latest` | Requests to these IDs fail once the shutdown lands, so move to `gpt-image-2.6-sunburst` or `gpt-image-2.6-flare` now. The deprecations page, re-read 2026-12-01, still lists this date. ([OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)) |
 | **2026-12-11** | OpenAI shuts down `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3` and `o3-pro` (and their dated snapshots) | Replacements per OpenAI: `gpt-5`/`o3` → `gpt-6.1-sol`; `gpt-5-mini` → `gpt-6.1-terra`; `gpt-5-nano` → `gpt-6-luna`; `gpt-5-pro`/`o3-pro` → `gpt-6.1-sol` with `reasoning.mode: pro` (Responses API). Fine-tuned models on these bases go too. ([OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)) |
 | **2026-12-15** | OpenAI: no organization can create new self-serve fine-tuning jobs. The cutoff was moved up from 2027-01-06 | Start any last OpenAI fine-tuning runs before this date, or move training to open models ([Fine-tuning](../fine-tuning/README.md)). Inference on existing fine-tunes continues until the base model is retired. ([OpenAI deprecations](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning)) |
 | **2027-01-06** | OpenAI shuts down `tts-1`, `tts-1-hd` and `gpt-4o-mini-tts*` | Move speech to `gpt-realtime-2.1-mini`. ([OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)) |
@@ -42,13 +40,6 @@ Newest first. Status is as of release.
 | 2026-11-10 → 12 | Google | Gemini 4 Carbon (top model), now GA; 60.4% CursorBench (high effort, self-reported) | `gemini-4-carbon` | GA; $2/$10 per 1M in/out until Nov 30, then $4/$20 | [Google blog](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-carbon-now-available/) · [Vertex pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) |
 | 2026-11-09 | Anthropic | **Claude Fable 5.2**; $8/$40 per 1M in/out tokens (20% cheaper than 5.1) | `claude-fable-5-2` | GA (paid plans + API) | [Release notes](https://platform.claude.com/docs/en/release-notes/overview) |
 | 2026-11-09 | Anthropic | Claude Mythos 5.2 (same underlying model as Fable; Fable adds extra biology and cyber safeguards) | `claude-mythos-5-2` | Restricted to verified orgs | [Release notes](https://platform.claude.com/docs/en/release-notes/overview) |
-| 2026-11-05 → 12 (missed earlier) | Thinking Machines | Inkling 2 Small: 594B total / 17B active MoE, 1M context; hosted on Tinker from 11-05, **open weights** (Apache 2.0, NVFP4 and MXFP8 repos) from 11-12 | — | Open weights; API via Tinker and third-party hosts | [Model card](https://thinkingmachines.ai/model-card/inkling-2-small/) · [Announcement](https://thinkingmachines.ai/news/inkling-2-small) |
-| 2026-11-05 | Mistral AI | Mistral Large 4, **open weights** | `mistral-large-4` | GA | [Model card](https://docs.mistral.ai/models/mistral-large-4-0.md) |
-| 2026-11-05 | Moonshot AI | Kimi K3.1 Pro, **open weights**: 2.8T MoE, 104B active, 1M context, image input; licence has conditions for large products | — | Open weights | [Hugging Face](https://huggingface.co/moonshotai/Kimi-K3.1-Pro) |
-| 2026-11-05 | Cognition | SWE-2 Flash: fast, cheap coding model at ~⅕ the cost of SWE-2 | — | Released | [Cognition blog](https://cognition.com/blog/swe-2-flash) |
-| 2026-11-05 | Ricursive | Ripple-65B Preview: dense 65B trained from scratch, Apache 2.0; 80.5% TerminalBench 2.1 (self-reported) | — | Open weights | [Blog](https://www.ricursive.com/ripple) |
-| 2026-11-05 | Tencent | Hy4: first Hy model with vision + computer use, 1M context; weights promised later | — | API (OpenRouter) | [Blog](https://hy.tencent.ai/research/hy4?langVersion=en) |
-| 2026-11-05 | OpenAI | GPT-6 Cyber: security model for the Daybreak program | `gpt-6-cyber` | Restricted | [OpenAI](https://openai.com/index/introducing-gpt-6-cyber/) |
 
 Older rows: [archive/](archive/). Trackers used: [nhimg LLM release tracker](https://nhimg.org/llm-release-tracker) · [nocode.mba November tracker](https://www.nocode.mba/ai-release-tracker/2026/11) · [ThursdAI November releases](https://thursdai.news/releases/2026-11)
 
@@ -56,7 +47,7 @@ Older rows: [archive/](archive/). Trackers used: [nhimg LLM release tracker](htt
 
 ## 📰 Launch notes
 
-### Gemini 4 Neon · Google · 2026-11-18 (missed earlier) 🆕
+### Gemini 4 Neon · Google · 2026-11-18 (missed earlier)
 Google's new mid-tier Gemini 4 model sits between Hydrogen ($1.50/$7.50) and Carbon. It costs $3/$15 per 1M tokens with cached input at $0.15, has a 1M-token window, and is on the Gemini API paid tier through AI Studio. Google reports it costs 32% less per task than Carbon at default effort *(self-reported)*. It is already the default model in Antigravity and GA in GitHub Copilot.
 **Why it matters:** Carbon doubles to $4/$20 on 2026-12-01, so Neon is the obvious model to evaluate for agentic coding before that date. The blog post doesn't say whether Neon is preview or GA, or give a Vertex date, so check before you pin it in production.
 Source: [Google blog](https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/) · [AI Gateway changelog](https://vercel.com/changelog/gemini-4-neon-now-available-on-ai-gateway) (`google/gemini-4-neon`) · Added: 2026-11-26

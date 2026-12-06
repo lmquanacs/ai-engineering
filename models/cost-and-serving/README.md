@@ -1,6 +1,6 @@
 # Inference, cost & serving
 
-_Last updated: 2026-12-01_
+_Last updated: 2026-12-07_
 
 > What models cost, how to pay less, and how to serve open models yourself. Prices are list prices in USD per 1M tokens unless stated, and they change often, so check the provider's page before you budget.
 
@@ -8,7 +8,6 @@ _Last updated: 2026-12-01_
 
 | Date | Change | Source |
 |---|---|---|
-| **2026-12-01** (today) | **Gemini 4 Carbon and Gemini 4 Argon double** (introductory pricing ends): $2/$10 → **$4/$20** (cached $0.10 → $0.20; Batch/Flex $1/$5 → $2/$10). Vertex pricing, re-read 2026-12-01, still shows $2/$10 "through November 30, 2026"; at run time it was still 11-30 in US time and OpenRouter still listed $2/$10, so check your first December invoice line | [Google pricing](https://aistudio.google.com/docs/pricing) · [Vertex pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) |
 | **2027-01-01** | **Gemini 3.8, 3.7 and 3.6 Flash double**: $0.75/$3.75 → **$1.50/$7.50** (Gemini 3.8 Flash; Vertex lists introductory pricing for all three "through December 31, 2026"); context-cache storage $0.50 → $1.00 per MTok-hour | [Google pricing](https://aistudio.google.com/docs/pricing) · [Vertex pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) |
 | **2027-01-11** | OpenAI ends fast/priority `service_tier` for **GPT-5.2, GPT-5.4, GPT-5.4 mini** with EU data residency (Standard only) | [OpenAI deprecations](https://developers.openai.com/api/docs/deprecations) |
 | **2027-01-12** | **Gemini 4 Hydrogen and Neon** start charging for cache writes: $1.875 (Hydrogen) and $3.75 (Neon) per 1M tokens (global, Vertex) | [Vertex pricing](https://cloud.google.com/vertex-ai/generative-ai/pricing) |
@@ -69,12 +68,12 @@ Source: [Vertex pricing](https://cloud.google.com/vertex-ai/generative-ai/pricin
 
 ## 🖥️ Self-hosting & serving
 
-### Ollama v0.40.18 drops JetPack 5; v0.40.19 speeds up Inkling 2 · 2026-11-24 → 11-26 (missed earlier) 🆕
+### Ollama v0.40.18 drops JetPack 5; v0.40.19 speeds up Inkling 2 · 2026-11-24 → 11-26 (missed earlier)
 v0.40.18 moves the bundled llama.cpp to b12651 and removes JetPack 5 support. It also speeds up Inkling 2 decode, prefill and draft rounds on Metal. v0.40.19 makes short Inkling 2 histories, draft proposals and conversation snapshots faster, and bumps the bundled llama-server again (the target build isn't stated).
 **Why it matters:** Jetson devices still on JetPack 5 lose support from 0.40.18, so pin `<0.40.18` or move to JetPack 6 first. The llama.cpp b12651 that 0.40.18 bundles is older than b12658, which fixes the llama.cpp RPC server bug (see [AI security](../../architecture/security/README.md)). That matters only if you expose an RPC server yourself.
 Source: [Ollama v0.40.18](https://github.com/ollama/ollama/releases/tag/v0.40.18) · [Ollama v0.40.19](https://github.com/ollama/ollama/releases/tag/v0.40.19) · Added: 2026-11-29
 
-### Inkling 2 Mini on one RTX PRO 6000: vLLM nightly + DSpark speculative decoding · 2026-11-25 (missed earlier) 🆕
+### Inkling 2 Mini on one RTX PRO 6000: vLLM nightly + DSpark speculative decoding · 2026-11-25 (missed earlier)
 Hugging Face had a coding agent tune serving of Inkling 2 Mini on a single 96 GB RTX PRO 6000 (sm120, a card the published recipes don't target). Single-user decode rose from about 136 to 190.6 tok/s and 8-user throughput from about 570 to 716 tok/s, using vLLM nightly with the bundled DSpark drafter (7 draft tokens, probabilistic draft sampling). Greedy outputs matched the non-speculative run byte for byte *(self-reported)*. vLLM beat SGLang on this card and varied much less between runs. The drafter needs exactly 7 speculative tokens, and greedy draft sampling was 11% slower at temperature 1.0.
 **Why it matters:** It is a working config for a 26B looped MoE on one workstation GPU. Cap the context, because the default 1M-token KV cache plus the drafter does not fit in 96 GB. Lower `--gpu-memory-utilization`, because vLLM v0.34.0 raised its default from 0.92 to 1.0, which leaves no room for the drafter. Pin the image digest, since the setup relies on a nightly build.
 ```bash

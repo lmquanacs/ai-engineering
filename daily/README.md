@@ -7,6 +7,7 @@ Newest first. Each edition is written by the scheduled research agent at about 9
 
 ### December
 
+- [Mon 07 Dec 2026](2026/12/2026-12-07.md): Catch-up edition for 12-02 to 12-07 (re:Invent week): Amazon Ergo open weights, Claude Managed Agents on Bedrock, AgentCore identity and x86 · Claude Code 2.1.337 and AI SDK 7.1 · Cloudflare AI Gateway routing · several sources were blocked this run
 - [Tue 01 Dec 2026](2026/12/2026-12-01.md): re:Invent pre-wave: Bedrock stateful guardrails, AgentCore harness connections, IAM Credential Broker · Jupyter MCP Server and pluggedin-app CVEs · Gemini 4 Carbon/Argon double today · Agent Studio SSRF redeploy · lookalike superpowers skills on skills.sh · November in review
 ### November
 

@@ -1,6 +1,6 @@
 # Voice & multimodal
 
-_Last updated: 2026-11-30_
+_Last updated: 2026-12-07_
 
 > Building beyond text chat: realtime voice agents, speech-to-text and text-to-speech, vision and document understanding, and agents that drive a screen or browser.
 
@@ -32,6 +32,11 @@ _Last updated: 2026-11-30_
 ## 🗞️ Latest
 
 <!-- newest first: realtime/STT/TTS releases and prices, voice frameworks, vision and computer-use changes -->
+
+### Gemini 4 Live and Gemini 4 Live Translate in preview for developers · 2026-12-02 🆕
+Google released two voice models on 2026-12-02. Gemini 4 Live is a speech-to-speech model, and Gemini 4 Live Translate does live translation across 70+ languages. Developers get preview access in Google AI Studio and the Gemini Live API (WebSocket), and the models are also in Antigravity. Use through Gemini for business via API is listed as "coming soon", and Vertex isn't mentioned. Google says Live cuts first-audio latency to 0.39 s and lifts Tau Voice V2 accuracy from 65.1% to 79.6%, and that Translate cuts start offset from 3.20 s to 1.83 s *(self-reported)*. Custom voice replication is limited to Tier 3 projects, and streams carry a SynthID watermark. VentureBeat reports model IDs `gemini-4-live` and `gemini-4-live-translate` and paid-tier prices of $3.00 input / $12.00 output per 1M audio tokens for Live and $3.50 / $21.00 for Translate; Google's launch post gives neither, so confirm both in the Gemini API docs before you budget. The Live Translate docs page I could read still showed the older `gemini-3.5-live-translate-preview`: audio input only, no tools, function calling or system instructions, `translationConfig.targetLanguageCode` to pick the target.
+**Why it matters:** it is the first big-vendor realtime refresh since GPT-Live, and the translate model is translation-only (no tools), so it fits an interpreter feature, not an agent. Test it against your current realtime model on your own audio before you switch.
+Source: [Google: Introducing Gemini 4 Live and Gemini 4 Live Translate](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/) · [Live translation docs](https://ai.google.dev/gemini-api/docs/live-api/live-translate) · [VentureBeat (prices, model IDs)](https://venturebeat.com/ai/google-unveils-gemini-4-live-and-live-translate-undercutting-elevenlabs-and-flagship-openai-voice-models-by-3x) · Model launch: [Models](../../models/news/README.md) · Added: 2026-12-07
 
 ### Deepgram: US-only endpoint GA, 26 more Nova-3 language updates · 2026-11-23 → 11-24 🆕
 `api.us.deepgram.com` is now generally available. Like the EU, Australia and India endpoints, it keeps storage and inference in the region. With zero data retention on (`mip_opt_out=true`), all processing stays there, and if the region is down, requests fail rather than fall back to another region. On 11-24 Nova-3 added Odia, Santali, Southern Ndebele and Western Frisian, and improved monolingual models for 22 existing languages, for batch and streaming.
@@ -69,7 +74,7 @@ Source: [ElevenLabs changelog, 2026-11-23](https://elevenlabs.io/docs/changelog)
 - `AssemblyAISTTService` defaults to `assemblyai-stt-3-7-realtime-agent`.
 - `InceptionLLMService` is deprecated because Inception stops serving the Mercury API after 2026-12-28.
 
-**LiveKit Agents 1.9.0** reached PyPI on 2026-11-25. Its release notes weren't reviewed, so test it before you upgrade from 1.8.
+**LiveKit Agents 1.9.0** reached PyPI on 2026-11-25. It adds multi-turn answering-machine detection that follows a call through screeners, voicemail, IVR menus and hold queues, a decision-model fallback within LiveKit Inference or across providers, and `commit_user_turn()` returning a handle so you can wait for the reply to finish playing. New providers include ElevenLabs Scribe v3 Live STT, SILMA AI TTS, Gnani and Zoom Voice Agent. Two breaking changes: answering-machine detection now uses opening instructions instead of `say()` or `generate_reply()`, and Tavus `DEFAULT_FACE_ID` is removed (release notes read 2026-12-07).
 **Why it matters:** voice-agent dashboards built on the old realtime spans will break after you upgrade. Stay on 1.16 until your tracing queries are updated, and move off Hume and Inception now.
 ```bash
 pip install "pipecat-ai[sip]==1.17.0"

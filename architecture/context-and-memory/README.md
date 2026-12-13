@@ -43,7 +43,7 @@ Source: [Slides](https://docs.google.com/presentation/d/1BVqX1h2DPyIDCEWUSNXSVFI
 
 ## 🔬 Latest evidence
 
-### Agents recover only about half of what memory holds; plain dense retrieval keeps up · R²-MobileMemory · arXiv 2611.37136 · 2026-11-27 🆕
+### Agents recover only about half of what memory holds; plain dense retrieval keeps up · R²-MobileMemory · arXiv 2611.37136 · 2026-11-27
 The benchmark has 513 tasks set in ten simulated year-long mobile "worlds". Each task separates what the agent stored earlier from the app's current state, so the agent has to decide whether to recall, recheck or combine the two. Across three agents and eight memory backends, memory and on-device search complemented each other: Qwen3.8-Max scored 29.2% without memory, 18.1% without device search, and 56.3% with both. Most backends stored over 90% of the records the tasks needed, yet even on the best backends agents recovered only about half of them. Difficulty grew with the number of records a task needed, not with their age. Simple dense retrieval did as well as costlier LLM-based memory backends *(self-reported)*.
 **Why it matters:** before paying for an LLM-managed memory layer, try plain embedding retrieval over stored records. Spend the effort on multi-record recall instead: test tasks that need several stored facts, and let the agent recheck live state rather than trusting memory alone.
 Source: [arXiv 2611.37136](https://arxiv.org/abs/2611.37136) · Added: 2026-12-01

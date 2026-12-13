@@ -30,7 +30,7 @@ Sources: [Hugging Face: TRL v1.0](https://huggingface.co/blog/trl-v1) · [Unslot
 
 ## 🗞️ Releases
 
-### OpenAI moves its self-serve fine-tuning cutoff up to 2026-12-15 · deadline 🆕
+### OpenAI moves its self-serve fine-tuning cutoff up to 2026-12-15 · deadline
 OpenAI's deprecations page now says no organization can create new self-serve fine-tuning jobs from **2026-12-15**. The earlier cutoff was 2027-01-06. Inference on existing fine-tuned models continues until OpenAI retires each base model. Fine-tuning is already closed to new users, and organizations with no fine-tuned-model inference in the past 60 days lost job creation on 2026-07-02. The page does not say when the date was moved.
 **Why it matters:** you have about two weeks for any last OpenAI training runs. Fine-tunes on `gpt-5*` and `o3` bases also stop with their base models on 2026-12-11 ([LLM news](../news/README.md)). For new work, plan on LoRA or RL over open weights with the tools above, or a hosted trainer such as Together Post-Training or Tinker.
 Source: [OpenAI deprecations: self-serve fine-tuning update](https://developers.openai.com/api/docs/deprecations#update-to-openais-self-serve-fine-tuning) · [OpenAI pricing](https://developers.openai.com/api/docs/pricing) · read 2026-11-30 · Added: 2026-11-30

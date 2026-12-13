@@ -39,7 +39,7 @@ SWE-bench scores also carry test noise: a 2026-11-24 study flags 23% of Verified
 
 ## 📰 Recent releases & results
 
-### Datadog AI Control Plane: agent-observability insights and AI Guard GA, AI Gateway in limited availability · 2026-11-30 🆕
+### Datadog AI Control Plane: agent-observability insights and AI Guard GA, AI Gateway in limited availability · 2026-11-30
 Datadog grouped its agent tooling as an "AI Control Plane".
 - **Insights for Agent Observability** is GA. It analyses production agent traffic, recommends fixes in priority order, and supports offline and online validation.
 - **AI Guard** is GA, after a preview at DASH. It evaluates agent activity in context, enforces policies, and blocks unsafe actions inline at runtime.

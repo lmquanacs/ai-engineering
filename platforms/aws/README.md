@@ -42,7 +42,7 @@ Source: [AWS News Blog: AWS builds for more ambitious agents](https://aws.amazon
 **Why it matters:** GLM 5.4 is another open-weight option behind Bedrock IAM; Daybreak is for vetted vulnerability-research and patch-validation teams only.
 Sources: [GLM 5.4](https://aws.amazon.com/about-aws/whats-new/2026/12/amazon-bedrock-glm-5-4/) · [Daybreak](https://aws.amazon.com/about-aws/whats-new/2026/12/openai-daybreak-red-6-cyber-blue-6-sol-luna-on-amazon-bedrock/) · Added: 2026-12-07
 
-### Bedrock Guardrails stateful guardrails (gated preview) · 2026-11-29 🆕
+### Bedrock Guardrails stateful guardrails (gated preview) · 2026-11-29
 Guardrail checks that see the conversation, not just the last message: your app passes the system prompt and earlier turns to the `InvokeGuardrailChecks` API, and the service picks the context that matters. Two checks are in the preview. A **stateful prompt-attack** check catches attacks split across turns or hidden in tool results, and should flag fewer benign instructions that only look like attacks. A **security threat** check reviews prompts and agent tool calls for known-malicious domains and IPs, commands that expose credentials or escalate privileges, and tool calls that conflict with a security principle given the session so far. Call it before a tool runs, then block, ask the user or log. Allow-listed customers only, in us-east-1 and us-west-2. No pricing was announced.
 **Why it matters:** single-message guardrails miss multi-turn and tool-result prompt injection, which is the main way coding and browsing agents get hijacked. This is a pre-tool-call policy hook you don't have to build. Patterns: [AI security](../../architecture/security/README.md).
 Source: [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/bedrock-guardrails-stateful-guardrails-preview/) · Added: 2026-12-01
@@ -139,7 +139,7 @@ Sources: [Developers Digest (verified install commands)](https://www.developersd
 **Why it matters:** update the IDE for the MCP install-link and Workspace Trust fixes. Check the reviewer's daily cap before you rely on it in team workflows.
 Sources: [Kiro changelog](https://kiro.dev/changelog/) · Added: 2026-12-07
 
-### Kiro inside AWS Quick, with one shared credit pool (preview) · 2026-11-30 🆕
+### Kiro inside AWS Quick, with one shared credit pool (preview) · 2026-11-30
 You can plan work in the Quick desktop app and start Kiro sessions on your own computer from there, with the context carried over. Quick can turn research into a task brief, run several Kiro sessions in parallel and let you steer each one. When Kiro asks a question, Quick drafts an answer, but Kiro still asks for approval before any action its permission settings don't allow. Kiro credit pooling now covers Quick too: each $20-a-month Kiro seat adds 500 credits a month to a pool shared across an AWS account and Region. Admins set limits in the Kiro console, and a Quick dashboard shows usage for both products. The preview is in us-east-1 and eu-central-1, for new Quick customers on IAM Identity Center and existing Kiro credit-pooling customers.
 **Why it matters:** non-developers can now spend the same pool as your engineers. Set per-user `credit_pool.usage_limit` values (see the 11-25 entry below) before you enable it.
 Source: [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-quick-kiro-integration-shared-license/) · Added: 2026-12-01
@@ -162,22 +162,22 @@ Source: [Kiro changelog](https://kiro.dev/changelog/) · Added: 2026-11-21
 
 ## 🖥️ Self-hosted models on AWS
 
-### SageMaker AI optimizer: an agent that evaluates, tunes and monitors models against your criteria · 2026-11-29 🆕
+### SageMaker AI optimizer: an agent that evaluates, tunes and monitors models against your criteria · 2026-11-29
 An agent turns your use case into evaluation criteria, then ranks candidate models (including the one you run now) on a leaderboard by quality, latency and cost. If one passes, you deploy it, and SageMaker scores a sample of live traffic and alerts you when quality drops. If none passes, the agent lists optimization options and identifies the cheapest: prompt optimization, hyperparameter tuning, SFT, RFT or DPO. It then runs the ones you pick until a model meets the bar. It works in SageMaker Studio or from a coding agent such as Claude, Codex or Kiro. Available in us-east-1 and us-west-2. The announcement doesn't say whether it's preview or GA, and gives no pricing.
 **Why it matters:** this links the "is a smaller or fine-tuned model good enough?" loop end to end, with production drift alerts included. Check the cost of the training runs it proposes before you approve them. Methods: [Fine-tuning](../../models/fine-tuning/README.md).
 Source: [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/sagemaker-ai-optimizer-agent-guided/) · [Walkthrough](https://docs.aws.amazon.com/sagemaker/latest/dg/sagemaker-ai-optimizer-walkthrough.html) · Added: 2026-12-01
 
-### OpenSearch Service: trillion-scale vector search in one domain · 2026-11-29 🆕
+### OpenSearch Service: trillion-scale vector search in one domain · 2026-11-29
 OpenSearch 3.9+ on OI2 instances combines tiered storage (hot data stays hot, the rest stays searchable and writable on cheaper storage), `half_float` vectors at half the size of fp32, writable warm nodes that address 5× their local cache, 1-bit codes with rescoring, memory-optimized search and GPU-accelerated index builds. AWS claims P90 under 25 ms on hot data with recall above 90%, and over 40× lower cost per vector than default settings *(self-reported)*. 12 Regions, including Sydney. No absolute prices were given.
 **Why it matters:** very large RAG corpora no longer force a dedicated vector database or all-in-RAM indexes. Benchmark recall on your own data before you turn on 1-bit codes. Compare with S3 Vectors below and [RAG & retrieval](../../architecture/rag-and-retrieval/README.md).
 Source: [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/opensearch-trillion-scale-vectors/) · [Multi-tier storage docs](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/multi-tier-storage.html) · Added: 2026-12-01
 
-### S3 Files and EFS mounts from agents outside your VPC · 2026-11-29 🆕
+### S3 Files and EFS mounts from agents outside your VPC · 2026-11-29
 Agents on AgentCore Runtime or Lambda MicroVMs can now mount S3 Files (and EFS) file systems without VPC configuration, so they work with S3 data as ordinary files. Off-VPC access is off by default; you enable it for specific IAM roles and users, and only those can mount. The agent must run in the file system's Region. All Regions with S3 Files and EFS, at no extra charge.
 **Why it matters:** this removes the VPC plumbing that made a shared workspace for serverless agents awkward. Limit it to the agent's role, not broad principals. Sandboxes: [Agent infrastructure](../../architecture/agent-infrastructure/README.md).
 Source: [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/amazon-s3-files-mount-agents-outside-vpc/) · Added: 2026-12-01
 
-### AWS IAM Credential Broker (public preview): third-party tokens for agents off AgentCore · 2026-11-29 🆕
+### AWS IAM Credential Broker (public preview): third-party tokens for agents off AgentCore · 2026-11-29
 A broker that fetches, refreshes and stores the OAuth tokens and API keys an agent or workload needs for systems outside AWS. The caller authenticates with its IAM role over SigV4 and gets back the third-party credential, so it never holds the client secret. `GetApiKey` returns static keys. `GetOAuthToken` supports client-credentials (M2M), authorization-code (3LO, user consent) and token-exchange (on-behalf-of) grants, with provider templates for common vendors. User-delegated flows need the user's identity on the IAM session through trusted identity propagation. AWS says AgentCore agents should keep using AgentCore Identity; this is for Lambda, ECS, EKS and EC2. Regions and pricing aren't in the docs yet.
 **Why it matters:** it replaces home-grown token vaults and refresh code for agents and MCP clients you run on plain AWS compute. Patterns: [AI security](../../architecture/security/README.md).
 Source: [IAM user guide: Credential Broker](https://docs.aws.amazon.com/IAM/latest/UserGuide/credential-broker.html) · [AWS What's New](https://aws.amazon.com/about-aws/whats-new/2026/11/aws-iam-credential-broker-preview/) · Added: 2026-12-01

@@ -1,6 +1,6 @@
 # Google Cloud for AI engineering
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-14_
 
 > What matters on Google Cloud if you build AI systems: **Gemini Enterprise Agent Platform** (formerly Vertex AI), with model availability and retirements, Model Garden's third-party and open models, Agent Runtime (formerly Agent Engine), sessions and Memory Bank, plus the Agent Development Kit (ADK), Google Cloud MCP servers and Spring AI on Google Cloud. New Gemini models are covered in [LLM news](../../models/news/README.md), Gemini Developer API features in [LLM APIs](../../build/llm-apis/README.md), and Gemini CLI and Antigravity in [Coding agents](../../build/coding-agents/README.md).
 
@@ -8,7 +8,6 @@ _Last updated: 2026-12-07_
 
 | When | What | Do this |
 |---|---|---|
-| **2026-12-13** | `gemini-live-2.5-flash-native-audio` retires on the platform | Move live voice agents to `gemini-3.8-live`. See [Voice & multimodal](../../build/voice-and-multimodal/README.md). ([model versions](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions)) |
 | **2027-01-12** | Cache writes start being billed for Gemini 4 Hydrogen and later models | Check how often you write to the context cache. ([release notes, 2026-11-18](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes)) |
 | **2027-01-28** | `gemini-3.7-flash` and `gemini-3.6-flash` retire; the listed replacement for both is `gemini-4-hydrogen` | Move to `gemini-4-hydrogen` (or another current model) and re-run your evals. ([model versions](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/learn/model-versions)) |
 | **2027-02-01** | Google Workspace enforcement starts: AI agents calling Workspace REST APIs directly are held to Standard-tier quotas whatever tier the project pays for | Move agents that touch Gmail, Drive, Calendar and other Workspace data to the Workspace MCP servers or CLI (see Latest). ([usage model](https://developers.google.com/workspace/tools-safety)) |
@@ -56,7 +55,17 @@ Sources: [MCP overview](https://docs.cloud.google.com/mcp/overview) · [Supporte
 
 <!-- newest first -->
 
-### Agent Studio web apps: SSRF fix needs a redeploy · 2026-11-30 🆕
+### Agent Platform release notes, 2026-12-07 → 12-11 🆕
+- **Breaking, IAM (12-07):** 17 Memory Bank and Sessions permissions were removed from several broad Agent Platform roles. If agents lose memory or session access, grant those permissions through a narrower or custom role.
+- **Agent Gateway** (preview): token-management policies to monitor usage and enforce shared token budgets (12-08); Application Load Balancer as Agent Gateway in `europe-west1` and `us-central1` (12-07); the cross-cloud 0.1.2-preview fixes 14 glibc CVEs, all Low or Unspecified (12-11).
+- **Models:** `gemini-nano-banana-3` GA, `global` endpoint (12-08). Meta's `meta/muse-ember-1.1` in preview via the Responses API, `global` (12-08). `gemini-robotics-er-2-streaming-preview` (12-08).
+- **Gemini 4 on GenerateContent** (GA, 12-08): document slicing, content-layer selection and multimodal function responses for eligible models; Interactions API gets file slicing (preview) and mid-conversation system instructions and tool updates via a `system_input` step (preview, 12-07).
+- **Verify AI** (GA, 12-09): detects AI-generated JPEG, PNG and WebP images and checks C2PA Content Credentials; allowlist-only.
+- **CodeMender** v0.25.0 to v0.27.0 (12-02 to 12-07): sandbox guardrail and security hardening.
+- Not included: the page also shows an entry dated 2026-12-15 (agent evaluation in Harbor sandboxes, preview). That date is in the future, so treat it as unconfirmed until it is re-checked.
+Source: [Agent Platform release notes](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes) · Added: 2026-12-14
+
+### Agent Studio web apps: SSRF fix needs a redeploy · 2026-11-30
 Google fixed a server-side request forgery (SSRF) and confused-deputy flaw in the `/api-proxy` endpoint that Agent Studio's App Builder generates for web apps. Apps generated before 2026-09-02 keep the vulnerable proxy until you regenerate and redeploy them: open the prompt in Agent Studio and click **Update app**.
 **Why it matters:** The fix doesn't reach apps that are already deployed. A bug like this usually lets a caller make the proxy send requests with the app's own access. If you published an Agent Studio prompt as a web app before September, redeploy it now and check which of those apps are public. More: [AI security](../../architecture/security/README.md).
 Source: [Agent Platform release notes, 2026-11-30](https://docs.cloud.google.com/gemini-enterprise-agent-platform/release-notes) · Added: 2026-12-01

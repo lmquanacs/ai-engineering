@@ -14,7 +14,7 @@ _Last updated: 2026-12-07 · Cadence: weekly (Mondays), plus anything exceptiona
 
 ## 🏭 Case studies
 
-### Shopify · rebuilding the mobile app with agents in 12 weeks · 2026-11-10 (missed earlier) 🆕
+### Shopify · rebuilding the mobile app with agents in 12 weeks · 2026-11-10 (missed earlier)
 About 30 engineers, working in pairs that each owned a product area on both platforms, moved the Shopify app (300+ screens) from React Native to Swift and Kotlin in 12 weeks. Agents wrote most of the code. Shopify says the real work was everything around the code: the architecture, feedback loops, review, machines and coordination.
 **Lessons:**
 - **Give agents a feedback loop that needs no device:** the Reflex architecture runs app logic headlessly, and a CLI reads and drives every screen's ViewModel in milliseconds instead of minutes per emulator round trip.

@@ -1,6 +1,6 @@
 # LLM APIs & structured output
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-14_
 
 > The provider API features you write code against: structured outputs, tool calling, streaming, batch and files, and the breaking changes between versions. Model launches live in [LLM news](../../models/news/README.md); prices in [Inference & cost](../../models/cost-and-serving/README.md).
 
@@ -25,12 +25,17 @@ _Last updated: 2026-12-07_
 
 <!-- newest first: new API features, breaking changes, migration guides -->
 
+### Anthropic: async tools on the Messages API, batch OTel spans, Managed Agents permission policies · 2026-12-09 → 12-10 🆕
+**Async tools** (12-09): a `tool_result` with `status: "running"` answers a slow tool call right away, and you send the final result later. Declare the wait tool in `tools` and check `capabilities.async_tools.supported` in the Models API. Managed Agents has a matching beta: set `async_tools` to `{"type": "enabled"}` when creating a session. Custom tools in Managed Agents also accept permission policies `auto` or `always_ask`, and responses now show `always_allow` on custom tools with no policy, so update the `ant` CLI before the next `ant apply`. On 12-10 the API started emitting `anthropic.messages.create` spans for requests inside a Message Batch; send a `traceparent` header with the sampled flag off to opt a batch out.
+**Why it matters:** async tools remove the need to hold a request open for long-running tool work. Batch spans can carry prompts and replies when full content is on, so check your trace backend's retention. Also on 12-09: Console API keys, including Admin keys, can now only view and test telemetry destinations; changing them needs the Console, `ant` signed in as an admin, or a service-account `org:admin` token.
+Source: [Claude Platform release notes](https://platform.claude.com/docs/en/release-notes/overview) · Added: 2026-12-14
+
 ### Anthropic: Terraform provider (beta) for Claude Platform resources · 2026-12-03 🆕
 The provider manages organization resources (workspaces, service accounts, Workload Identity Federation issuers and rules) and Claude Managed Agents resources (agents, environments, vaults, skills). On Claude Models on Google Cloud and Claude Platform on AWS it covers many of these; on Claude Managed Agents on Amazon Bedrock (beta from 2026-12-01, AWS-operated and billed) it covers agents, memory stores and memories. Install with the registry source address `anthropics/anthropic`.
 **Why it matters:** agent definitions and service accounts can now live in code review and CI rather than console clicks, which helps if several environments need identical agents. It is beta, so pin the provider version.
 Source: [Claude Platform release notes](https://platform.claude.com/docs/en/release-notes/overview) · [Terraform provider docs](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform) · Added: 2026-12-07
 
-### Provider SDKs catch up with the 30 Nov shutdowns: Anthropic Python 2.15.0 / TS 1.15.0, OpenAI Python 3.61.0 / Node 7.66.0 · 2026-11-30 🆕
+### Provider SDKs catch up with the 30 Nov shutdowns: Anthropic Python 2.15.0 / TS 1.15.0, OpenAI Python 3.61.0 / Node 7.66.0 · 2026-11-30
 - **Anthropic** (`anthropic` 2.15.0, `@anthropic-ai/sdk` 1.15.0): the retired Claude Sonnet 4.5 model IDs are removed from the SDKs' model lists, and the docs now say which `speed` value needs the fast-mode beta header. The Python SDK also tightens argument checks in the structured-output helpers and fixes two credential bugs: a 401 now drops the cached token even with `max_retries=0`, and processes that share one login no longer keep refreshing each other's tokens. New Admin API error codes cover unconfirmed API-key requesters and cost-report size limits.
 - **OpenAI** (`openai` 3.61.0 Python, 7.66.0 Node): Evals and saved prompt references are marked deprecated in the SDK types, matching the 2026-11-30 shutdown. The Python SDK now honours a changed module-level base URL for WebSocket connections.
 

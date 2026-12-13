@@ -95,7 +95,7 @@ Maintained by the MCP team in [modelcontextprotocol/servers](https://github.com/
 
 ## 🔒 Security notes
 
-### Jupyter MCP Server, pluggedin-app, mcp-server-kubernetes, PowerShell MCP and PinePaper CVEs · published 2026-11-30 🆕
+### Jupyter MCP Server, pluggedin-app, mcp-server-kubernetes, PowerShell MCP and PinePaper CVEs · published 2026-11-30
 - **Jupyter MCP Server** (`jupyter-mcp-server`) < 2.1.3: its management routes check the `Host` header instead of the real peer, and the server binds to all interfaces by default. A remote caller sending `Host: localhost` can swap the Jupyter backend in `--insecure-mcp-noauth` mode; with `--mcp-token` only the health route is exposed (CVE-2026-137189, CVSS 4.0 9.3).
 - **pluggedin-app** (self-hosted MCP manager) < 4.0.0: shell metacharacters in a STDIO server's args reach the `pnpm`/`uv` install command, which runs before the bubblewrap/firejail sandbox, so any signed-in user can run commands on the host (CVE-2026-137186, CVSS 4.0 8.7).
 - **PowerShell MCP** < 0.5.3: `winrm_exec` puts the WinRM username and plaintext password on the child process's command line, where process listings and telemetry can read them (CVE-2026-137184, CVSS 3.1 7.8).

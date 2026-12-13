@@ -176,7 +176,7 @@ Eval-as-a-gate, policy-as-code at runtime and an immutable evidence store are th
 
 ## 🗞️ Notable architecture write-ups
 
-### Cognition and iFood: two ways to run a sandbox per coding-agent session 🆕
+### Cognition and iFood: two ways to run a sandbox per coding-agent session
 Two write-ups from the past fortnight show two versions of [reference architecture C](#c--background-coding-agent-platform-the-ramp-inspect--spotify-honk-pattern):
 - **Cognition (Devin for macOS)** runs a fresh macOS VM per session on EC2 Mac Dedicated Hosts, two VMs per host because of Apple's licence limit. Session lifetime is kept separate from host lifetime, because a host can't be released for 24 hours. About 90% of sessions give up their VM when idle and resume from a snapshot in seconds. Each VM has its own user-space network gateway that checks source addresses and enforces the session's egress rules. The agent works through the accessibility tree and checks results with screenshots *(self-reported)*.
 - **iFood** runs a REST-driven remote-agent platform across about 15,000 repositories. Deterministic steps (clone, import skills, create the branch, then open the merge request) wrap one agentic step in an isolated Ubuntu sandbox, and the result is forced into a Structured Outputs contract so success and failure are both machine-readable. It reports more than 25,000 runs at about US$0.04 each *(self-reported)*.

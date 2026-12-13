@@ -1,6 +1,6 @@
 # Coding agents & IDEs
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-14_
 
 > Release notes that change how you work in Claude Code, Codex, Cursor, Copilot, Gemini CLI, Antigravity, Devin and Kiro. Only items worth acting on are included.
 
@@ -45,6 +45,11 @@ _Last updated: 2026-12-07_
 
 ## 🗞️ Latest releases
 
+### Claude Code 2.1.339 → 2.1.346: precompiled binaries, tighter sandbox, managed-settings changes · reported 2026-12-13 🆕
+The changelog lists these five releases without dates (there is no 2.1.338 entry). **2.1.339** adds Haiku 5.5 to `/model` on Bedrock, Vertex and Foundry, and ships precompiled binaries that ignore `BUN_INSPECT` and most `BUN_OPTIONS`; some Linux setups (for example `vm.overcommit_memory=2`) may fail to start. **2.1.340**: accept-edits mode now asks before every `mv`; new `lockedEffortLevel` managed setting. **2.1.341**: sandboxed commands no longer read saved SSH and cloud logins by default, and `claude -p` stops before continuing another account's session unless allowed. **2.1.345**: invalid managed sandbox settings can stop startup, auto mode ignores approvals from skill, command and agent hooks, and `--append-system-prompt` now adds to the server prompt instead of replacing it. **2.1.346**: on Linux the sandbox uses the system `bwrap` and `socat`, keeps Claude Code's own program read-only (updates must run outside the sandbox), `claude mcp get` redacts secret header and env values, and `claude -p` exits 1 when a skill can't build its prompt.
+**Why it matters:** these are behaviour changes, not labelled security fixes. Before rolling out to CI or self-hosted runners, test `--trust-workspace false` runners and Kubernetes-mounted config (2.1.339), anything that matched old dialog key hints (2.1.341), and managed sandbox settings (2.1.345). If you auto-update the CLI inside the sandbox, it will now fail.
+Source: [Claude Code changelog](https://code.claude.com/docs/en/changelog) · Added: 2026-12-14
+
 ### Claude Code 2.1.334 → 2.1.337: `claude mcp add --web`, `/plugin install <git>`, stricter `-p` exit codes · 2026-12-01 → 12-04 🆕
 **2.1.334** (12-01) adds a search box to `/model` for lists over 25 models and an Auto-compact window row in `/config`; auto-compact now defaults to about 400K on most current 1M models (rolling out). `/code-review` reads folder-level `REVIEW.md` files. **2.1.335** (12-03) adds `claude mcp add --web` (remote MCP servers as claude.ai connectors, see the [tip](../claude-code/README.md)), an `Interrupt` hook event, and a managed `disableWindowsBashCommandSplit` setting; computer-use approvals now end after 2 hours unused and always after 24 hours. **2.1.336** (12-03) adds hooks, a status line and base URLs for Enterprise Admin Console orgs, `BASH_DEFAULT_BACKGROUND_TIMEOUT_MS`, and makes auto mode review more Bash and PowerShell commands; WebFetch now gives up after 30 seconds of silence (`CLAUDE_CODE_WEBFETCH_SILENCE_MS` changes it). **2.1.337** (12-04) adds `/plugin install <git address>` (`git@`, `https://` or `owner/repo`), "Run in background" for skills (`background: false` in frontmatter opts out) and a `built_in` field in the MCP server details hooks receive. It refuses a session using `CLAUDE_CODE_OAUTH_TOKEN` from your shell when your saved login belongs to another organization. 2.1.333 has no changelog section; its regressions were fixed in 2.1.334 and 2.1.337.
 **Why it matters:** the one change that can break a pipeline is the `-p` exit code, and the one that can break a launch is the `--allowedTools`/`--tools` regression, so move scripted jobs straight to 2.1.337.
@@ -75,7 +80,7 @@ A fixes release: nested `.gitignore` negations, Windows `~\` paths, and session 
 **Why it matters:** anyone running the a2a-server for agent-to-agent calls should expect to supply a token after upgrading (confirmed only through the Havoptic release summary, not the Gemini CLI changelog).
 Source: [Gemini CLI 0.72.0 (Havoptic)](https://www.havoptic.com/r/gemini-cli-v0.72.0) · [Gemini CLI releases](https://geminicli.com/docs/changelog/) · Added: 2026-12-07
 
-### Kiro CLI 3.7.0 → 3.7.1: hooks can block prompts, skills from MCP servers (missed earlier) · 2026-11-27 🆕
+### Kiro CLI 3.7.0 → 3.7.1: hooks can block prompts, skills from MCP servers (missed earlier) · 2026-11-27
 **3.7.0:** in V3 sessions a `UserPromptSubmit` hook can now stop a prompt before it reaches the model, by printing `{"decision":"block"}` and exiting 0, or by exiting with code 2; any other exit code still sends the prompt. MCP servers that serve skills through the MCP Skills extension add them to the skill catalog under a namespaced handle such as `mcp/docs::pdf-forms`. Kiro asks before loading one, and a local skill with the same handle wins, so a server can't replace a skill you wrote. `/sandbox` gains file modes and organization settings, supporting terminals can reopen the conversation after a restart, and work left running stops when you leave a session. **3.7.1** (same day) also loads skills from the shared `.agents/skills` folder. Separately, **GPT 6 Luna** is rolling out in preview to Kiro Enterprise: 1M context, a 0.2x credit multiplier (0.4x over 272K tokens), US-only inference.
 **Why it matters:** Kiro now matches Claude Code 2.1.332 on skills from MCP servers, and a prompt-content hook is a cheap place to stop secrets or banned requests from reaching the model. Check what's in `.agents/skills` before upgrading, because Antigravity and now Kiro both load it.
 Source: [Kiro CLI 3.7 changelog](https://kiro.dev/changelog/cli/3-7/) · [GPT 6 Luna for Kiro Enterprise](https://kiro.dev/changelog/models/gpt-6-luna-for-enterprise/) · Added: 2026-12-01

@@ -25,7 +25,6 @@ _Last updated: 2026-12-07_
 
 | Date | What | Do |
 |---|---|---|
-| 2026-12-13 | Vertex AI support for `gemini-live-2.5-flash-native-audio` retires | Migrate to Gemini 3.8 Live ([model page](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/2-5-flash-live-api)) |
 | 2026-12-15 | ElevenLabs agents on `gpt-4.1`, `gpt-4.1-mini`, `gpt-4o` or `gpt-4o-mini` start sending 10% of requests to `gpt-6-luna` (all from 2027-01-09; shutdown 2027-01-14) | Pick and test a replacement LLM now |
 | 2027-02-26 | OpenAI shuts down `/v1/audio/translations` (deprecated, notice dated 2026-08-26) | Move speech translation to `/v1/realtime/translations` ([OpenAI deprecations](https://developers.openai.com/api/docs/deprecations)) |
 
@@ -38,12 +37,12 @@ Google released two voice models on 2026-12-02. Gemini 4 Live is a speech-to-spe
 **Why it matters:** it is the first big-vendor realtime refresh since GPT-Live, and the translate model is translation-only (no tools), so it fits an interpreter feature, not an agent. Test it against your current realtime model on your own audio before you switch.
 Source: [Google: Introducing Gemini 4 Live and Gemini 4 Live Translate](https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-4-live-gemini-4-live-translate/) · [Live translation docs](https://ai.google.dev/gemini-api/docs/live-api/live-translate) · [VentureBeat (prices, model IDs)](https://venturebeat.com/ai/google-unveils-gemini-4-live-and-live-translate-undercutting-elevenlabs-and-flagship-openai-voice-models-by-3x) · Model launch: [Models](../../models/news/README.md) · Added: 2026-12-07
 
-### Deepgram: US-only endpoint GA, 26 more Nova-3 language updates · 2026-11-23 → 11-24 🆕
+### Deepgram: US-only endpoint GA, 26 more Nova-3 language updates · 2026-11-23 → 11-24
 `api.us.deepgram.com` is now generally available. Like the EU, Australia and India endpoints, it keeps storage and inference in the region. With zero data retention on (`mip_opt_out=true`), all processing stays there, and if the region is down, requests fail rather than fall back to another region. On 11-24 Nova-3 added Odia, Santali, Southern Ndebele and Western Frisian, and improved monolingual models for 22 existing languages, for batch and streaming.
 **Why it matters:** US data-residency requirements can now be met by changing the base URL. Because the endpoint fails closed, you need your own retry and failover plan.
 Source: [Deepgram changelog](https://developers.deepgram.com/changelog) · Added: 2026-11-30
 
-### ElevenLabs: agents as code, 100,000-character Eleven v4 requests, stricter branch merges · 2026-11-23 🆕
+### ElevenLabs: agents as code, 100,000-character Eleven v4 requests, stricter branch merges · 2026-11-23
 **New:**
 - The Python and JavaScript SDKs from v2.80.0 have an `Agent` builder. One definition holds an agent's settings, tools and workflow. `agents.push()` creates or updates the agent and every webhook and client tool it uses, and `validate()` checks an agent in CI without an API key.
 - Eleven v4 and v4 Turbo text-to-speech accept up to 100,000 characters per request, up from 10,000.
@@ -58,7 +57,7 @@ Source: [Deepgram changelog](https://developers.deepgram.com/changelog) · Added
 **Why it matters:** voice agents can now live in your repo and deploy from CI. Before you upgrade, check any scripts that merge branches or edit environments through the API, and the API keys they use.
 Source: [ElevenLabs changelog, 2026-11-23](https://elevenlabs.io/docs/changelog) · [PyPI: elevenlabs 2.80.0](https://pypi.org/project/elevenlabs/2.80.0/) · Added: 2026-11-30
 
-### Pipecat 1.17.0: native SIP transport, Rime Prism speech-to-speech, new realtime traces · 2026-11-22 🆕
+### Pipecat 1.17.0: native SIP transport, Rime Prism speech-to-speech, new realtime traces · 2026-11-22
 **New:**
 - A native `SIPTransport` (`pipecat-ai[sip]`, built on baresip-python) registers a SIP account or dials through a trunk. It handles dial-in, dial-out, DTMF, hold and resume, and REFER-based and attended transfers, without a Daily room in the path. Its receive jitter buffer now defaults to a fixed 40–60 ms, about 60 ms less turn latency than the stack's 100–200 ms *(self-reported)*.
 - `RimeRealtimeLLMService` adds Rime Prism speech-to-speech. AWS Transcribe STT gets automatic language identification. Deepgram Flux gets `vad_force_turn_endpoint`, so your own turn strategy decides when a user's turn ends.
@@ -81,7 +80,7 @@ pip install "pipecat-ai[sip]==1.17.0"
 ```
 Sources: [Pipecat CHANGELOG](https://raw.githubusercontent.com/pipecat-ai/pipecat/main/CHANGELOG.md) · [PyPI: pipecat-ai](https://pypi.org/project/pipecat-ai/) · [PyPI: livekit-agents](https://pypi.org/project/livekit-agents/) · Added: 2026-11-30
 
-### Gemini 3.5 Transcribe: voice editing of dictated text (missed earlier) · 2026-11-17 🆕
+### Gemini 3.5 Transcribe: voice editing of dictated text (missed earlier) · 2026-11-17
 `gemini-3.5-transcribe` and `gemini-3.5-transcribe-live` can now edit, rewrite and format dictated speech by voice, or edit existing text passed as `source_text`.
 **Why it matters:** a dictation feature that says "make that a bulleted list" no longer needs a separate LLM call after transcription.
 Source: [Gemini API changelog](https://ai.google.dev/gemini-api/docs/changelog) · [Audio transcription: voice editing](https://ai.google.dev/gemini-api/docs/transcribe#voice-editing) · Added: 2026-11-30

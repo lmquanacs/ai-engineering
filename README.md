@@ -3,9 +3,9 @@
 > A field guide, refreshed every day, for software engineers building with AI. It covers agent skills, MCP servers, model APIs, RAG, architecture, agentic patterns, libraries and the AI engineer career, with a focus on **Python**, **TypeScript** and **Java/Kotlin (Spring Boot)**, plus the main cloud and edge platforms (AWS, Google Cloud, Azure, Vercel and Cloudflare).
 
 <!-- BADGES:START -->
-![Last updated](https://img.shields.io/badge/last%20updated-2026--12--07-2563eb)
+![Last updated](https://img.shields.io/badge/last%20updated-2026--12--14-2563eb)
 ![Schedule](https://img.shields.io/badge/updates-daily%20~9am%20Brisbane-16a34a)
-![Editions](https://img.shields.io/badge/daily%20editions-15-9333ea)
+![Editions](https://img.shields.io/badge/daily%20editions-16-9333ea)
 <!-- BADGES:END -->
 
 An automated research agent updates this repo every morning, around **9:00 AM Brisbane time** (AEST, UTC+10). Each run checks releases from primary sources, adds what is worth your attention to the right category, and writes a dated digest. If you only have two minutes, read the digest.
@@ -15,13 +15,13 @@ An automated research agent updates this repo every morning, around **9:00 AM Br
 ## 📰 Today's digest
 
 <!-- TODAY:START -->
-### [7 Dec 2026 →](daily/2026/12/2026-12-07.md)
+### [14 Dec 2026 →](daily/2026/12/2026-12-14.md)
 
-- **re:Invent wrap-up:** Amazon Ergo open weights GA on Bedrock, Claude Managed Agents for Bedrock (preview), AgentCore agent identity and x86 runtime. → [AWS](platforms/aws/README.md)
-- **Claude Code 2.1.337:** `claude -p` now exits 1 when auto mode can't check an action, so CI may fail. → [Coding agents](build/coding-agents/README.md)
-- **AI SDK 7.1** adds agent steering, code mode and a durable `WorkflowAgent`. → [Libraries](build/libraries/README.md)
-- **Cloudflare AI Gateway** gets multi-provider routing and spend policies. → [Vercel & Cloudflare](platforms/vercel-cloudflare/README.md)
-- **Passing tests is not merge-ready:** only 172 of 400 test-passing attempts were mergeable. → [Research to watch](learn/research/README.md)
+- **GPT-6.3 Astra** (`gpt-6.3-astra`): same $8/$40 price as 6.2 Astra, 25% faster serving per OpenAI. → [LLM news](models/news/README.md)
+- **Claude Code 2.1.339 to 2.1.346:** precompiled binaries, stricter sandbox, managed-settings changes. Test CI first. → [Coding agents](build/coding-agents/README.md)
+- **Anthropic async tools** let slow tool calls answer `status: "running"` and finish later. → [LLM APIs](build/llm-apis/README.md)
+- **Google Agent Platform IAM change:** Memory Bank and Sessions permissions removed from broad roles. → [Google Cloud](platforms/google-cloud/README.md)
+- **Cloudflare AI Gateway** spend alerts and Clef 2 on Workers AI. → [Vercel & Cloudflare](platforms/vercel-cloudflare/README.md)
 <!-- TODAY:END -->
 
 📚 All past editions: [daily/](daily/README.md)

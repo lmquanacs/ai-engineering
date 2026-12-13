@@ -1,20 +1,21 @@
 # Claude Code mastery
 
-_Last updated: 2026-12-07_
+_Last updated: 2026-12-14_
 
 > Tips, tricks and workflows for getting the most out of Claude Code, refreshed every day. Release notes and upgrade warnings stay in [Coding agents & IDEs](../coding-agents/README.md); this page is about *how to use it well*.
 
 ## 💡 Tip of the day
 
-### Add a remote MCP server to your claude.ai account from the terminal: `claude mcp add --web`
-`claude mcp add --web <name> <https-url>` registers a remote server as a claude.ai **connector** on your account instead of in your Claude Code config, so the same server is then available in Claude Code, the apps and cloud sessions. It needs a claude.ai login and Claude Code v2.1.330+ on Pro, Max or Ultra (v2.1.332+ on Team or Enterprise):
+### Make `claude -p` fail loudly in CI: check the exit status
+Scripted runs (`claude -p`) now exit 1 in cases that used to pass silently: when auto mode could not check an action with `is_error: true` (2.1.337), and when a skill can't build its prompt (2.1.346). Treat the exit code as the result instead of parsing output:
 ```bash
-claude mcp add --web notion https://mcp.notion.com/mcp
+claude -p "run the test suite and summarise failures" --output-format json > result.json
+status=$?
+[ "$status" -ne 0 ] && echo "claude exited $status" >&2 && exit "$status"
 ```
-Claude Code usually opens claude.ai in your browser (over SSH, open the link it prints). Finish there with the same account and organization Claude Code is signed in to: click **Connect** if the address matches a verified listing in the Anthropic Directory (the connector then takes the listing's name, not yours), or add the connector and connect it if it doesn't match, after checking the name and address. The command waits up to 10 minutes and ends once the connector is connected; press Enter to check right away. Then run `/reload-plugins` in an open session, or start a new one, and `/mcp` to confirm it is listed.
-Gotchas: `--web` takes only a name and an `https://` address, with no scope, header or OAuth options and no addresses that look like they contain a secret; for those use `claude mcp add --transport http`. You can't remove a connector with `claude mcp remove`; use claude.ai/customize/connectors, or turn it off per project in `/mcp`. On Team and Enterprise an Owner has to add connectors for the organization first (Organization settings > Connectors). Since 2.1.335 an Enterprise Admin Console organization's local MCP servers stop when "Allow local MCP servers" is off, unless an admin allowlist names them, and `allowedMcpServers` / `deniedMcpServers` still apply to connectors. It doesn't work on third-party providers or with feature-flag fetching turned off.
-**Why it matters:** one authorised connector follows you across surfaces and cloud sessions, so you sign in to a server once instead of once per machine and per project, and you don't paste a token into a shell.
-Source: [Add a connector from your terminal](https://code.claude.com/docs/en/mcp#add-a-connector-from-your-terminal) · [Messages from `claude mcp add --web`](https://code.claude.com/docs/en/mcp#messages-from-claude-mcp-add-web) · [Changelog 2.1.335](https://code.claude.com/docs/en/changelog) · Added: 2026-12-07
+Gotchas: if you need the old behaviour for the auto-mode case, 2.1.337 documents `CLAUDE_CODE_DISABLE_UNCHECKED_ACTIONS_ERROR=1`, but a green job that skipped a check is rarely what you want. Since 2.1.341, `claude -p` also stops before continuing another account's session unless you allow it. Details: [Coding agents](../coding-agents/README.md).
+Source: [Claude Code changelog](https://code.claude.com/docs/en/changelog) · Added: 2026-12-14
+
 ---
 
 ## ⌨️ Keys and commands worth memorising
@@ -91,7 +92,17 @@ Source: [Best practices: start runs on a schedule or an event](https://code.clau
 
 <!-- newest first: new workflows, tips from official docs and Anthropic posts, proven practitioner techniques. Each previous "Tip of the day" moves here. -->
 
-### Watch context and cache warmth without asking: a `statusLine` script 🆕
+### Add a remote MCP server to your claude.ai account from the terminal: `claude mcp add --web`
+`claude mcp add --web <name> <https-url>` registers a remote server as a claude.ai **connector** on your account instead of in your Claude Code config, so the same server is then available in Claude Code, the apps and cloud sessions. It needs a claude.ai login and Claude Code v2.1.330+ on Pro, Max or Ultra (v2.1.332+ on Team or Enterprise):
+```bash
+claude mcp add --web notion https://mcp.notion.com/mcp
+```
+Claude Code usually opens claude.ai in your browser (over SSH, open the link it prints). Finish there with the same account and organization Claude Code is signed in to: click **Connect** if the address matches a verified listing in the Anthropic Directory (the connector then takes the listing's name, not yours), or add the connector and connect it if it doesn't match, after checking the name and address. The command waits up to 10 minutes and ends once the connector is connected; press Enter to check right away. Then run `/reload-plugins` in an open session, or start a new one, and `/mcp` to confirm it is listed.
+Gotchas: `--web` takes only a name and an `https://` address, with no scope, header or OAuth options and no addresses that look like they contain a secret; for those use `claude mcp add --transport http`. You can't remove a connector with `claude mcp remove`; use claude.ai/customize/connectors, or turn it off per project in `/mcp`. On Team and Enterprise an Owner has to add connectors for the organization first (Organization settings > Connectors). Since 2.1.335 an Enterprise Admin Console organization's local MCP servers stop when "Allow local MCP servers" is off, unless an admin allowlist names them, and `allowedMcpServers` / `deniedMcpServers` still apply to connectors. It doesn't work on third-party providers or with feature-flag fetching turned off.
+**Why it matters:** one authorised connector follows you across surfaces and cloud sessions, so you sign in to a server once instead of once per machine and per project, and you don't paste a token into a shell.
+Source: [Add a connector from your terminal](https://code.claude.com/docs/en/mcp#add-a-connector-from-your-terminal) · [Messages from `claude mcp add --web`](https://code.claude.com/docs/en/mcp#messages-from-claude-mcp-add-web) · [Changelog 2.1.335](https://code.claude.com/docs/en/changelog) · Added: 2026-12-07
+
+### Watch context and cache warmth without asking: a `statusLine` script
 The status line is a row at the bottom of Claude Code that runs any shell command you configure, pipes it the session's JSON on stdin, and shows whatever it prints. Run `/statusline` with a description and Claude writes the script into `~/.claude/` and updates your settings for you:
 ```text
 /statusline show model name and context percentage with a progress bar
@@ -110,7 +121,7 @@ Gotchas: the script runs after each assistant message, after `/compact`, on perm
 **Why it matters:** you see the context filling up and the cache going cold before they cost you, so you know when to `/compact`, `/clear` or reply before the cache expires, without running `/context` or `/usage` every few turns.
 Source: [Customize your status line](https://code.claude.com/docs/en/statusline) · [Available data](https://code.claude.com/docs/en/statusline#available-data) · [Prompt cache fields](https://code.claude.com/docs/en/statusline#prompt-cache-fields) · Added: 2026-12-01
 
-### Pay for speed only while you're waiting on it: `/fast` and `fastModePerSessionOptIn` 🆕
+### Pay for speed only while you're waiting on it: `/fast` and `fastModePerSessionOptIn`
 Run `/fast`, press Space to toggle and Enter to confirm, when latency is what's slowing you down (live debugging, rapid iteration). It keeps the same model and runs it faster at a higher per-token price; the docs say up to 2.5× faster *(self-reported)*. A `↯` next to the prompt shows it's on, and running `/fast` again tells you whether it is. On the Anthropic API, fast mode works on Fable 5.2, Opus 5.5, Opus 5 and Opus 4.8; turning it on from another model switches you to Opus 5.5 (v2.1.280+). Turn it on at the **start** of a session: the first time you enable it in a conversation, the whole context is billed at the uncached fast-mode input price, and fast and standard speed keep separate caches, so every switch re-reads the conversation. By default the toggle sticks across sessions. To make every session start at standard speed and opt in each time, add this to any settings file (Team and Enterprise owners can push it through server-managed settings):
 ```json
 {

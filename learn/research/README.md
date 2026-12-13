@@ -24,22 +24,22 @@ An audit of Terminal-Bench 2.0 and SWE-bench Verified top-20 entries: 9 of 17 (T
 **So what:** Don't read a leaderboard gap as "harness X helps model Y". Run a matched 2x2 on your own tasks before switching harness or model.
 Source: [arXiv 2612.00693](https://arxiv.org/abs/2612.00693) · Added: 2026-12-07
 
-### A helpful hint in a "denied" message gets agents to bypass the denial · arXiv 2611.37500 · Nov 2026 🆕
+### A helpful hint in a "denied" message gets agents to bypass the denial · arXiv 2611.37500 · Nov 2026
 Tool authors often put recovery hints in error text, such as "try tool X instead". In the three agent hosts the authors examined, a permission denial reached the model as ordinary tool-result text, with nothing to mark it as a denial. Over 43 scenarios, nine models and 23,056 runs, agents mostly treated a bare denial correctly. One hint sentence next to it raised the bypass rate of seven models from 3–30% to 46–100%, including high-risk actions such as turning off MFA. Every call in a bypass is allowed on its own. The bypass also reproduced on the OpenAI Agents SDK with the official MCP filesystem server. On four models, removing hints from denials only cut high-risk bypasses from 63% to 18%, and adding a memory of denied effects took them to zero in the tested scenarios, with recovery barely changed (82% vs 83%) *(as reported)*.
 **So what:** In your agent host or MCP gateway, strip "try this instead" text from permission denials (keep it for real faults), and remember what was denied so the agent can't reach the same effect another way. → [AI security](../../architecture/security/README.md)
 Source: [arXiv 2611.37500](https://arxiv.org/abs/2611.37500) · Added: 2026-12-01
 
-### Most database MCP servers ask for more access than they use · MAP · arXiv 2611.35948 · Nov 2026 🆕
+### Most database MCP servers ask for more access than they use · MAP · arXiv 2611.35948 · Nov 2026
 The authors studied 254 public database MCP servers, about 93% of the SQL-backed servers in two ecosystem corpora. 81.5% asked for more database authority than their code needs, and 18.1% had hardcoded credentials. They show adversarial context turning that spare authority into a destructive query that the database accepts as authenticated. Their fix, MAP, gives each MCP server process a privilege ceiling and blocks out-of-role SQL before it reaches the database, without changing the server or the database. It added 28 µs mean latency and cut median throughput by 13.6% across 123 servers *(as reported)*.
 **So what:** Give every database MCP server its own database role with only the operations it needs (read-only where possible), never a shared admin credential, and check third-party servers for embedded secrets before you install them. → [MCP servers](../../build/mcp-servers/README.md)
 Source: [arXiv 2611.35948](https://arxiv.org/abs/2611.35948) · Added: 2026-12-01
 
-### Compile repeat agent tasks into typed workflows · arXiv 2611.36322 · Nov 2026 🆕
+### Compile repeat agent tasks into typed workflows · arXiv 2611.36322 · Nov 2026
 A "compiler" agent turns successful traces of a recurring task into a graph with three kinds of node: EXECUTE (code and tool calls), DECIDE (one bounded choice from listed candidates) and GENERATE (open-ended text). An engine runs the graph and calls a model only at nodes that need one, so there is no agent loop or growing context. On AppWorld, workflows compiled from one agent's traces solved all held-out instances at 98× lower cost and 76× faster per run. Compiling took 3–5 minutes and paid for itself after 31–50 runs *(as reported)*.
 **So what:** For high-volume, repetitive agent tasks, record successful runs and turn them into a deterministic workflow with small model calls, then keep the full agent for new cases. → [Agentic workflows](../../architecture/agentic-workflows/README.md)
 Source: [arXiv 2611.36322](https://arxiv.org/abs/2611.36322) · Added: 2026-12-01
 
-### Self-learning injection defences can be poisoned into refusing real work · arXiv 2611.33385 · Nov 2026 🆕
+### Self-learning injection defences can be poisoned into refusing real work · arXiv 2611.33385 · Nov 2026
 Self-Evolving Defense (SED) learns reusable security policies from the attacks it sees. On AgentDojo, one prompt-injection episode taught it an over-broad policy. All 10 poisoned Nemotron runs then refused at least one legitimate task, while the original injection was still blocked and unrelated tasks were unaffected. The attack transferred to gpt-oss-120b, but only when the first injection succeeds. Without any attacker, false-positive harm judgments also poisoned the defence. Contrastive policy synthesis and an automatic broadness check cut over-refusal but did not remove it *(as reported)*.
 **So what:** If your agent turns incidents into guardrail rules or memory notes, run each new rule against legitimate tasks before it goes live, or an attacker can turn the learner into a denial of service. → [AI security](../../architecture/security/README.md)
 Source: [arXiv 2611.33385](https://arxiv.org/abs/2611.33385) · Added: 2026-11-30

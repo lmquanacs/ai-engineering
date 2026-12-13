@@ -26,7 +26,7 @@ _Last updated: 2026-12-01_
 
 <!-- newest first: retrieval patterns with evidence, vector DB releases, RAG eval methods -->
 
-### Listwise LLM reranking can collapse on long candidate lists · arXiv 2611.37664 · 2026-11-27 🆕
+### Listwise LLM reranking can collapse on long candidate lists · arXiv 2611.37664 · 2026-11-27
 A reproducibility study across 14 datasets (TREC DL, BEIR and the reasoning-heavy BRIGHT) compared Jev, a non-generative "decision model" that returns calibrated probabilities, with neural rerankers and generative LLMs. The authors re-implemented the standard prompting styles: pointwise yes/no, pointwise graded, and listwise "pick the relevant ones". Pointwise graded scoring with Jev matched GPT-4o-mini at up to 28× the speed and 80% lower cost. Listwise selection "fails catastrophically" on datasets with long-tail passage distributions, for Jev and for generative LLMs alike *(self-reported)*. Code, prompts and run files are released (`alirezamirrokni/JevRerank`).
 **Why it matters:** if you rerank by asking an LLM to choose from a long list, test pointwise graded scoring on the same candidates, especially for corpora where many passages are only slightly relevant. It is also the style that cheaper probability-returning models can serve.
 Source: [arXiv 2611.37664](https://arxiv.org/abs/2611.37664) · Added: 2026-12-01

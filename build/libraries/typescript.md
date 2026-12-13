@@ -21,7 +21,7 @@ pnpm i ai
 ```
 Source: [AI SDK 7.1 (Vercel blog)](https://vercel.com/blog/ai-sdk-7-1) · [ai@7.1.0 release](https://newreleases.io/project/github/vercel/ai/release/ai@7.1.0) · Added: 2026-12-07
 
-### OpenAI Agents SDK (JS) 0.23.0: sandbox restores need a current trusted manifest · 2026-11-30 🆕
+### OpenAI Agents SDK (JS) 0.23.0: sandbox restores need a current trusted manifest · 2026-11-30
 The one minor change in `@openai/agents-core` 0.23.0: restoring a sandbox environment now requires a current, trusted manifest, and persisted secret references that aren't bound to anything are rejected. Patch fixes in the same release: hosted MCP requests are retried only with evidence that a replay is safe, timed-out streams aren't retried when the provider marks replay unsafe, nested approvals from `Agent.asTool()` survive a `customOutputExtractor`, automatic session compaction waits for pending shell, `apply_patch` and computer approvals, and cached MCP tools refresh after invalidation.
 **Why it matters:** if you persist sandbox state and restore it later, test a restore before upgrading, because saved state with stale manifests or loose secret references will now fail instead of loading.
 Source: [`@openai/agents-core` CHANGELOG](https://raw.githubusercontent.com/openai/openai-agents-js/main/packages/agents-core/CHANGELOG.md) · [npm: @openai/agents](https://www.npmjs.com/package/@openai/agents?activeTab=versions) · Added: 2026-12-01
